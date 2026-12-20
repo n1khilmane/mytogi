@@ -1,0 +1,124 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+*.CLAUDE.md
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Backend
+backend/node_modules
+backend/dist
+backend/.env
+backend/prisma/migrations
+backend/logs
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+backend/venv/
+backend/env/
+backend/ENV/
+backend/.venv
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+backend/celerybeat-schedule*
+
+# Docker
+docker-compose.override.yml
+.dockerignore.local
+*.dockerignore.backup
+
+# Docker volumes (if using local volume mounts)
+postgres_data/
+redis_data/
+celery_beat_data/
+
+# Environment files (CRITICAL - never commit secrets!)
+.env
+.env.local
+.env.production
+.env.prod
+.env.migrate
+.env.*.local
+backend/.env.production
+backend/.env.local
+
+# CI/CD
+.github/workflows/*.local.yml
+
+# Deployment
+.do/app.local.yaml
+.do/secrets.yaml
+backups/
+*.sql.gz
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+*.tgz
+
+# Monitoring & logs
+logs/
+*.log
+# Golden-dataset bulk extracts (~26MB, regenerate via scripts/harvest) — the
+# curated manifests + replay fixtures ARE tracked, raw extracts are not.
+backend/tests/fixtures/golden/raw/
+
+# Eval reports: runner writes a new timestamped JSON per run — only blessed
+# baseline_*.json snapshots are tracked.
+backend/tests/eval_reports/*
+!backend/tests/eval_reports/baseline_*.json
+
+# Load-test artifacts (generated JWTs)
+loadtest_users.json
+
+# Git Bash crash dumps
+*.stackdump
+
+# Feedback ticket attachments (local dev, FEEDBACK_UPLOAD_DIR)
+backend/uploads/
+
+# detection eval fixtures (customer email content; never commit)
+backend/.detection_eval/
+backend/tests/fixtures/detection_eval/*.jsonl

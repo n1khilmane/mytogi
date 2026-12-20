@@ -1,0 +1,201 @@
+# Docker Compose configuration for TOGI local development
+# Provides: PostgreSQL, Redis, FastAPI, Celery Worker, Celery Beat
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: togi-postgres
+    environment:
+      POSTGRES_DB: togi
+      POSTGRES_USER: togi
+      POSTGRES_PASSWORD: togi_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U togi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - togi-network
+
+  # Redis for Celery broker and cache
+  redis:
+    image: redis:7-alpine
+    container_name: togi-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - togi-network
+
+  # FastAPI Backend (API Server + Socket.IO)
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: togi-api
+    command: uvicorn app.main:socket_app --host 0.0.0.0 --port 3001 --reload
+    ports:
+      - "3001:3001"
+    volumes:
+      # Mount source code for hot-reload
+      - ./backend:/app
+      # Prevent overwriting installed packages
+      - /app/__pycache__
+    environment:
+      # Database
+      DATABASE_URL: postgresql://togi:togi_dev_password@postgres:5432/togi
+
+      # Redis
+      REDIS_URL: redis://redis:6379/0
+
+      # Environment
+      ENVIRONMENT: development
+      DEBUG: "true"
+
+      # Server
+      PORT: 3001
+      FRONTEND_URL: http://localhost:5173
+
+      # JWT (development secret - DO NOT use in production)
+      JWT_SECRET: dev_secret_change_in_production_12345678
+
+      # Google OAuth (replace with your credentials)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # Encrypts stored Google/HubSpot credentials; required (see .env.prod.example)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+
+      # Gemini AI
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+
+      # Optional: HubSpot
+      HUBSPOT_API_KEY: ${HUBSPOT_API_KEY:-}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - togi-network
+
+  # Celery Worker (Background Jobs)
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: togi-celery-worker
+    command: celery -A app.jobs.celery_app worker --loglevel=info -Q celery,scan --concurrency=2
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+    environment:
+      DATABASE_URL: postgresql://togi:togi_dev_password@postgres:5432/togi
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: development
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # Encrypts stored Google/HubSpot credentials; required (see .env.prod.example)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks:
+      - togi-network
+
+  # AI Agent Service (LangGraph + Gemini)
+  agent:
+    build:
+      context: ./togi-agent
+      dockerfile: Dockerfile
+    container_name: togi-agent
+    command: uvicorn app.main:app --host 0.0.0.0 --port 3002 --reload
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./togi-agent:/app
+      - /app/__pycache__
+    environment:
+      DATABASE_URL: postgresql://togi:togi_dev_password@postgres:5432/togi
+      TOGI_BACKEND_URL: http://api:3001
+      JWT_SECRET: dev_secret_change_in_production_12345678
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      # Encrypts stored Google/HubSpot credentials; required (see .env.prod.example)
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+      ENVIRONMENT: development
+      PORT: 3002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - togi-network
+
+  # Celery Beat (Scheduler)
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: togi-celery-beat
+    command: celery -A app.jobs.celery_app beat --loglevel=info
+    volumes:
+      - ./backend:/app
+      - /app/__pycache__
+      - celery_beat_data:/app/celerybeat-schedule
+    environment:
+      DATABASE_URL: postgresql://togi:togi_dev_password@postgres:5432/togi
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - togi-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  celery_beat_data:
+    driver: local
+
+networks:
+  togi-network:
+    driver: bridge
