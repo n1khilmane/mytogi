@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Client Request Triggers",
+    "quality_profile": "showcase",
+    "viewBox": [700, 760],
+    "views": [
+      {
+        "id": "extension-opens",
+        "label": "Extension opens + actions",
+        "focus": ["open", "action", "extfetch", "threadctx", "pendact"],
+        "note": "Every open and every action goes straight to the network: no cache, no dedup, full-feed refetch after each click."
+      },
+      {
+        "id": "pollers",
+        "label": "Background pollers",
+        "focus": ["badge", "replypoll", "swfetch", "pendact"],
+        "note": "The 60s badge alarm runs per install forever; reply tracking adds a 30s poll that self-stops after 5 minutes."
+      },
+      {
+        "id": "dashboard",
+        "label": "Dashboard (the good pattern)",
+        "focus": ["dashsock", "tanstack", "rest"],
+        "note": "TanStack cache + socket invalidation: requests fire only when data is stale. The extension needs this same layer."
+      }
+    ]
+  },
+  "stages": [
+    { "label": "Triggers" },
+    { "label": "Client fetch layer" },
+    { "label": "Endpoints" }
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "type": "frontend",
+      "label": "Thread open",
+      "sublabel": "60 users x 30/hr",
+      "stage": 0,
+      "row": 0,
+      "tag": "x5 GETs"
+    },
+    {
+      "id": "action",
+      "type": "frontend",
+      "label": "User action",
+      "sublabel": "accept, dismiss...",
+      "stage": 0,
+      "row": 1,
+      "tag": "17 sites"
+    },
+    {
+      "id": "badge",
+      "type": "frontend",
+      "label": "Badge alarm",
+      "sublabel": "60s, every install",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "replypoll",
+      "type": "frontend",
+      "label": "Reply poll",
+      "sublabel": "30s while tracking",
+      "stage": 0,
+      "row": 3
+    },
+    {
+      "id": "dashsock",
+      "type": "messagebus",
+      "label": "Socket event",
+      "sublabel": "dashboard push",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "extfetch",
+      "type": "backend",
+      "label": "extensionFetch",
+      "sublabel": "no cache, no abort",
+      "stage": 1,
+      "row": 1,
+      "tag": "no dedup"
+    },
+    {
+      "id": "swfetch",
+      "type": "backend",
+      "label": "SW poller",
+      "sublabel": "badge only",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "tanstack",
+      "type": "backend",
+      "label": "TanStack cache",
+      "sublabel": "staleTime 5 min",
+      "stage": 1,
+      "row": 4,
+      "tag": "cached"
+    },
+    {
+      "id": "threadctx",
+      "type": "database",
+      "label": "5 sidebar GETs",
+      "sublabel": "~30 q server-side",
+      "stage": 2,
+      "row": 0,
+      "tag": "150 req/min"
+    },
+    {
+      "id": "pendact",
+      "type": "database",
+      "label": "pending-actions",
+      "sublabel": "8 q per call",
+      "stage": 2,
+      "row": 2,
+      "tag": "2 pollers"
+    },
+    {
+      "id": "rest",
+      "type": "database",
+      "label": "REST + socket",
+      "sublabel": "dashboard reads",
+      "stage": 2,
+      "row": 4
+    }
+  ],
+  "flows": [
+    {
+      "id": "open-fetch",
+      "from": "open",
+      "to": "extfetch",
+      "label": "5 GETs, no reuse",
+      "classification": "no cache",
+      "variant": "emphasis"
+    },
+    {
+      "id": "action-fetch",
+      "from": "action",
+      "to": "extfetch",
+      "label": "full refetch x2",
+      "classification": "per click",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [207, 290]
+    },
+    {
+      "id": "badge-sw",
+      "from": "badge",
+      "to": "swfetch",
+      "label": "60s forever",
+      "classification": "Gmail closed too",
+      "route": "straight",
+      "labelAt": [207, 352]
+    },
+    {
+      "id": "reply-sw",
+      "from": "replypoll",
+      "to": "swfetch",
+      "label": "self-stops 5 min",
+      "classification": "30s",
+      "variant": "dashed"
+    },
+    {
+      "id": "sock-tanstack",
+      "from": "dashsock",
+      "to": "tanstack",
+      "label": "invalidate keys",
+      "classification": "push",
+      "variant": "dashed",
+      "route": "straight",
+      "labelAt": [207, 580]
+    },
+    {
+      "id": "fetch-threadctx",
+      "from": "extfetch",
+      "to": "threadctx",
+      "label": "150 req/min",
+      "classification": "@100 users",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fetch-pendact",
+      "from": "extfetch",
+      "to": "pendact",
+      "label": "after every action",
+      "classification": "full feed"
+    },
+    {
+      "id": "sw-pendact",
+      "from": "swfetch",
+      "to": "pendact",
+      "label": "100 req/min",
+      "classification": "duplicate poller",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [422, 404]
+    },
+    {
+      "id": "tanstack-rest",
+      "from": "tanstack",
+      "to": "rest",
+      "label": "only on stale",
+      "classification": "~6 req/min",
+      "route": "straight",
+      "labelAt": [422, 580]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "No cache anywhere (extension)",
+      "items": [
+        "Every trigger refetches; reopening the same thread repeats all 5 GETs (Sidebar.tsx:177-182)",
+        "Token + base URL re-read from chrome.storage on every single call (api.ts:73-79)",
+        "No AbortController: navigation leaves stale fetches racing to set state"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Same endpoint, two pollers",
+      "items": [
+        "GET /api/gmail/pending-actions: service worker every 60s (service-worker.ts:64-79, 306)",
+        "The sidebar refetches the same feed from 17 call sites after every user action",
+        "Result discarded except badge text; feed and badge can disagree"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Dashboard pattern to copy",
+      "items": [
+        "TanStack Query: staleTime 5 min, gcTime 30 min (lib/queryClient.ts:3-16)",
+        "Socket events invalidate query keys instead of polling (lib/socket.ts:44-140)",
+        "Optimistic mutations with rollback keep the UI instant (hooks/useApi.ts:117-318)"
+      ]
+    }
+  ]
+}

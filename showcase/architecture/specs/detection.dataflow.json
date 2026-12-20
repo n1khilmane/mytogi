@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How an email becomes a commitment",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "cheap-first",
+        "label": "Cheap checks first",
+        "focus": [
+          "gmail",
+          "calendar",
+          "killf",
+          "dropped"
+        ],
+        "note": "Deterministic rules drop about 31% of mail before any LLM call."
+      },
+      {
+        "id": "llm",
+        "label": "The LLM step",
+        "focus": [
+          "killf",
+          "identity",
+          "detect"
+        ],
+        "note": "Gemini runs a three-gate test (action, actor, time) with the user's identity and org chart."
+      },
+      {
+        "id": "refine",
+        "label": "Refine and gate",
+        "focus": [
+          "detect",
+          "post",
+          "gates",
+          "store"
+        ],
+        "note": "Code composes, dedups and filters; WOO gates hide cards the user doesn't own."
+      },
+      {
+        "id": "deliver",
+        "label": "Reach the user",
+        "focus": [
+          "store",
+          "ext"
+        ],
+        "note": "One commitment record, pushed live to the Gmail sidebar and dashboard."
+      }
+    ],
+    "viewBox": [
+      1080,
+      600
+    ]
+  },
+  "stages": [
+    {
+      "label": "Sources"
+    },
+    {
+      "label": "L1 · Filter"
+    },
+    {
+      "label": "L2 · Detect"
+    },
+    {
+      "label": "L3 · Refine"
+    },
+    {
+      "label": "Deliver"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gmail",
+      "type": "external",
+      "label": "Gmail",
+      "sublabel": "inbox + sent",
+      "stage": 0,
+      "row": 0,
+      "tag": "OAuth"
+    },
+    {
+      "id": "calendar",
+      "type": "external",
+      "label": "Calendar",
+      "sublabel": "meetings",
+      "stage": 0,
+      "row": 2,
+      "tag": "OAuth"
+    },
+    {
+      "id": "killf",
+      "type": "security",
+      "label": "Kill filter",
+      "sublabel": "rules, no LLM",
+      "stage": 1,
+      "row": 1,
+      "tag": "deterministic"
+    },
+    {
+      "id": "dropped",
+      "type": "external",
+      "label": "Dropped",
+      "sublabel": "bots, newsletters",
+      "stage": 1,
+      "row": 2,
+      "tag": "about 31%"
+    },
+    {
+      "id": "detect",
+      "type": "backend",
+      "label": "Gemini",
+      "sublabel": "three-gate test",
+      "brand": "google-gemini",
+      "stage": 2,
+      "row": 1,
+      "tag": "detect_v2_10"
+    },
+    {
+      "id": "identity",
+      "type": "database",
+      "label": "Identity",
+      "sublabel": "aliases, org chart",
+      "stage": 2,
+      "row": 2,
+      "tag": "prompt context"
+    },
+    {
+      "id": "post",
+      "type": "backend",
+      "label": "Post-processor",
+      "sublabel": "compose, dedup",
+      "stage": 3,
+      "row": 0,
+      "tag": "code"
+    },
+    {
+      "id": "gates",
+      "type": "security",
+      "label": "WOO gates A/B/C",
+      "sublabel": "owner? dependent?",
+      "stage": 3,
+      "row": 2,
+      "tag": "hide, not delete"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Commitments",
+      "sublabel": "one record + events",
+      "brand": "postgresql",
+      "stage": 4,
+      "row": 1,
+      "tag": "Postgres"
+    },
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Gmail sidebar",
+      "sublabel": "and dashboard",
+      "stage": 4,
+      "row": 2,
+      "tag": "Socket.IO"
+    }
+  ],
+  "flows": [
+    {
+      "from": "gmail",
+      "to": "killf",
+      "label": "new mail",
+      "variant": "emphasis"
+    },
+    {
+      "from": "calendar",
+      "to": "killf",
+      "label": "events"
+    },
+    {
+      "from": "killf",
+      "to": "dropped",
+      "label": "noise",
+      "variant": "dashed"
+    },
+    {
+      "from": "killf",
+      "to": "detect",
+      "label": "passed",
+      "variant": "emphasis"
+    },
+    {
+      "from": "identity",
+      "to": "detect",
+      "label": "who is 'I'",
+      "variant": "dashed"
+    },
+    {
+      "from": "detect",
+      "to": "post",
+      "label": "your promises",
+      "variant": "emphasis"
+    },
+    {
+      "from": "detect",
+      "to": "gates",
+      "label": "their promises"
+    },
+    {
+      "from": "post",
+      "to": "store",
+      "label": "cards",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gates",
+      "to": "store",
+      "label": "shown or hidden"
+    },
+    {
+      "from": "store",
+      "to": "ext",
+      "label": "live push",
+      "variant": "emphasis"
+    }
+  ]
+}

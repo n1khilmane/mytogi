@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Email Scan Tick: Per-User Cost",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1000,
+      1180
+    ],
+    "column_fit": "spread",
+    "views": [
+      {
+        "id": "tick-loop",
+        "label": "Tick and user loop",
+        "focus": [
+          "beat",
+          "redis",
+          "worker",
+          "gmail"
+        ],
+        "note": "Beat enqueues scan_emails every 30s; one worker takes a 300s lock and walks every user serially (tasks.py:69-89)."
+      },
+      {
+        "id": "dedup",
+        "label": "Dedup N+1",
+        "focus": [
+          "worker",
+          "gmail",
+          "pg"
+        ],
+        "note": "One EmailProcessed lookup per listed message (gmail.py:190-195, 719-723): 100 users = ~10,000 queries per tick with no new mail."
+      },
+      {
+        "id": "new-email",
+        "label": "New email pipeline",
+        "focus": [
+          "worker",
+          "pg",
+          "gemini",
+          "hubspot"
+        ],
+        "note": "Per new inbound email: 2-6 Gemini calls, 15-25 DB round-trips, one model_invocations row per LLM call."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "beat",
+      "type": "backend",
+      "label": "Celery Beat",
+      "sublabel": "every 30s"
+    },
+    {
+      "id": "redis",
+      "type": "messagebus",
+      "label": "Redis",
+      "sublabel": "queue + lock"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "concurrency=1"
+    },
+    {
+      "id": "gmail",
+      "type": "external",
+      "label": "Gmail API",
+      "sublabel": "list / get"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "pool 10+20"
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "label": "Gemini",
+      "sublabel": "2.5 Flash"
+    },
+    {
+      "id": "hubspot",
+      "type": "external",
+      "label": "HubSpot",
+      "sublabel": "sync, 5s timeout"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 330,
+      "label": "Tick start"
+    },
+    {
+      "from": 350,
+      "to": 560,
+      "label": "For each user: list + dedup"
+    },
+    {
+      "from": 580,
+      "to": 1090,
+      "label": "For each NEW email"
+    }
+  ],
+  "messages": [
+    {
+      "id": "enqueue",
+      "from": "beat",
+      "to": "redis",
+      "y": 185,
+      "label": "scan_emails (expires 90s)"
+    },
+    {
+      "id": "dequeue",
+      "from": "redis",
+      "to": "worker",
+      "y": 222,
+      "label": "one task at a time",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lock",
+      "from": "worker",
+      "to": "redis",
+      "y": 258,
+      "label": "SETNX togi:lock:scan_emails EX 300",
+      "variant": "security"
+    },
+    {
+      "id": "users",
+      "from": "worker",
+      "to": "pg",
+      "y": 300,
+      "label": "SELECT users WITH gmail token (all)"
+    },
+    {
+      "id": "list-inbox",
+      "from": "worker",
+      "to": "gmail",
+      "y": 385,
+      "label": "messages.list inbox (50) + sent (50)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dedup-q",
+      "from": "worker",
+      "to": "pg",
+      "y": 428,
+      "label": "x100: SELECT emails_processed WHERE emailId = ? (N+1)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dedup-r",
+      "from": "pg",
+      "to": "worker",
+      "y": 468,
+      "label": "seen / new",
+      "variant": "return"
+    },
+    {
+      "id": "token",
+      "from": "worker",
+      "to": "gmail",
+      "y": 515,
+      "label": "token refresh if expired (per task, per user)",
+      "variant": "dashed"
+    },
+    {
+      "id": "get-full",
+      "from": "worker",
+      "to": "gmail",
+      "y": 615,
+      "label": "messages.get format=full",
+      "variant": "emphasis"
+    },
+    {
+      "id": "snapshot",
+      "from": "worker",
+      "to": "pg",
+      "y": 655,
+      "label": "link deal + load snapshot + contact: 4-6 queries"
+    },
+    {
+      "id": "state",
+      "from": "worker",
+      "to": "gemini",
+      "y": 695,
+      "label": "extract_state_updates (LLM 1)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "kill",
+      "from": "worker",
+      "to": "hubspot",
+      "y": 735,
+      "label": "kill filter 1h: domain lookup (blocking)",
+      "variant": "security"
+    },
+    {
+      "id": "detect",
+      "from": "worker",
+      "to": "gemini",
+      "y": 775,
+      "label": "detect_commitments (LLM 2)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cp",
+      "from": "worker",
+      "to": "gemini",
+      "y": 815,
+      "label": "counterparty eval + coverage gate (LLM 3-4)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate",
+      "from": "worker",
+      "to": "gemini",
+      "y": 855,
+      "label": "responsibility gate (LLM 5, cached 7d)",
+      "variant": "dashed"
+    },
+    {
+      "id": "ch3",
+      "from": "worker",
+      "to": "gemini",
+      "y": 895,
+      "label": "Ch3 completion classifier x open commitments (LLM 6+)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "compose",
+      "from": "worker",
+      "to": "pg",
+      "y": 935,
+      "label": "composition description: llm_description_cache hit/miss"
+    },
+    {
+      "id": "writes",
+      "from": "worker",
+      "to": "pg",
+      "y": 975,
+      "label": "commitments, events, emails_processed: ~10 writes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "invocations",
+      "from": "worker",
+      "to": "pg",
+      "y": 1015,
+      "label": "model_invocations: 1 row per LLM call (prompt + response)",
+      "variant": "dashed"
+    },
+    {
+      "id": "done",
+      "from": "worker",
+      "to": "redis",
+      "y": 1060,
+      "label": "release lock after ALL users",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "worker",
+      "from": 222,
+      "to": 1066,
+      "type": "backend"
+    },
+    {
+      "participant": "redis",
+      "from": 252,
+      "to": 264,
+      "type": "messagebus"
+    },
+    {
+      "participant": "gmail",
+      "from": 380,
+      "to": 392,
+      "type": "external"
+    },
+    {
+      "participant": "pg",
+      "from": 422,
+      "to": 474,
+      "type": "database"
+    },
+    {
+      "participant": "gmail",
+      "from": 610,
+      "to": 622,
+      "type": "external"
+    },
+    {
+      "participant": "gemini",
+      "from": 690,
+      "to": 900,
+      "type": "external"
+    },
+    {
+      "participant": "hubspot",
+      "from": 730,
+      "to": 742,
+      "type": "external"
+    },
+    {
+      "participant": "pg",
+      "from": 930,
+      "to": 1022,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Per user per tick (no new mail)",
+      "items": [
+        "2 Gmail list calls + up to 100 EmailProcessed point lookups",
+        "~0.5-2s on the single worker; 100 users = 50-200s against a 30s tick",
+        "scan_sent_emails (15s, expires 45s) and seal_followup_drafts (60s) queue behind it and get dropped"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Per new inbound email",
+      "items": [
+        "2-6 Gemini calls depending on open commitments and flags (config.py:151-213)",
+        "15-25 Postgres round-trips plus 1 model_invocations row per LLM call",
+        "Sent email adds Ch2 classifier fan-out + 1 delegation detect (ENABLE_OUTBOUND_DELEGATION)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "At 100 users, 50 in + 20 out per day",
+      "items": [
+        "~7,000 emails/day: ~140k queries/day, ~20-40k Gemini calls/day",
+        "Lock expires at 300s while scan still running: next tick overlaps, duplicate detections",
+        "Gemini 429 shows up as silent 'No commitments detected' (known failure mode)"
+      ]
+    }
+  ]
+}

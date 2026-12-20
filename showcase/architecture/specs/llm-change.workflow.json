@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Shipping an LLM change safely",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "change",
+        "label": "A prompt change",
+        "focus": [
+          "edit",
+          "pr"
+        ],
+        "note": "Every prompt edit gets a new version string and goes through a normal PR with CI."
+      },
+      {
+        "id": "evals",
+        "label": "Eval gates",
+        "focus": [
+          "runners",
+          "golden",
+          "fix"
+        ],
+        "note": "Gate runners must hit 100%; the golden set must hold the baseline. Otherwise back to the prompt."
+      },
+      {
+        "id": "ship",
+        "label": "Ship dark, then switch on",
+        "focus": [
+          "dark",
+          "live"
+        ],
+        "note": "Deploy behind a flag that is off, check logged invocations, then turn it on with a kill switch ready."
+      }
+    ],
+    "viewBox": [
+      1000,
+      600
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "dev",
+      "label": "Engineer + CI"
+    },
+    {
+      "id": "evals",
+      "label": "Eval gates · real Gemini"
+    },
+    {
+      "id": "prod",
+      "label": "Production"
+    },
+    {
+      "id": "fail",
+      "label": "Gate failed",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p-change",
+      "label": "Change",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p-eval",
+      "label": "Evaluate",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p-ship",
+      "label": "Ship",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g-blocking",
+      "label": "Blocking",
+      "lane": "evals",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "edit",
+    "pr",
+    "runners",
+    "golden",
+    "dark",
+    "live"
+  ],
+  "nodes": [
+    {
+      "id": "edit",
+      "lane": "dev",
+      "col": 0,
+      "type": "frontend",
+      "label": "Prompt edit",
+      "sublabel": "new version string",
+      "tag": "detect_v2_10"
+    },
+    {
+      "id": "pr",
+      "lane": "dev",
+      "col": 1,
+      "type": "backend",
+      "label": "PR + CI",
+      "sublabel": "ruff · pytest replay",
+      "brand": "github-actions",
+      "tag": "1,187 tests"
+    },
+    {
+      "id": "runners",
+      "lane": "evals",
+      "col": 2,
+      "type": "security",
+      "label": "Gate runners",
+      "sublabel": "must be 100%",
+      "tag": "per-gate suites"
+    },
+    {
+      "id": "golden",
+      "lane": "evals",
+      "col": 3,
+      "type": "security",
+      "label": "Golden set",
+      "sublabel": "≥ baseline",
+      "tag": "about $0.50"
+    },
+    {
+      "id": "dark",
+      "lane": "prod",
+      "col": 4,
+      "type": "cloud",
+      "label": "Deploy dark",
+      "sublabel": "flag off, logged",
+      "tag": "droplet"
+    },
+    {
+      "id": "live",
+      "lane": "prod",
+      "col": 5,
+      "type": "cloud",
+      "label": "Flag on",
+      "sublabel": "kill switch ready",
+      "tag": "live"
+    },
+    {
+      "id": "fix",
+      "lane": "fail",
+      "col": 3,
+      "type": "security",
+      "label": "Back to prompt",
+      "sublabel": "worked example",
+      "tag": "no deploy"
+    }
+  ],
+  "edges": [
+    {
+      "from": "edit",
+      "to": "pr",
+      "label": "push",
+      "variant": "emphasis"
+    },
+    {
+      "from": "pr",
+      "to": "runners",
+      "label": "green",
+      "variant": "emphasis",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        260,
+        167
+      ]
+    },
+    {
+      "from": "runners",
+      "to": "golden"
+    },
+    {
+      "from": "golden",
+      "to": "dark",
+      "label": "pass",
+      "variant": "emphasis",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        465,
+        291
+      ]
+    },
+    {
+      "from": "dark",
+      "to": "live"
+    },
+    {
+      "from": "golden",
+      "to": "fix",
+      "label": "regress",
+      "variant": "security",
+      "role": "error",
+      "route": "drop",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

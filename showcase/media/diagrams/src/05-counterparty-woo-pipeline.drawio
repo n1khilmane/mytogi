@@ -1,0 +1,68 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Counterparty WOO" id="woo">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1300" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Counterparty Commitment / Waiting-on-Others (WOO) Pipeline — spec Final + Jul 15 responsibility gate" style="fontColor=#000000;text;html=1;fontSize=16;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="15" width="950" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="TRIGGER: user commitment closure (confirmed)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="290" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="TRIGGER: inbound email on active-context thread" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="410" y="60" width="290" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="RESPONSIBILITY GATE (Jul 15 decision):&lt;br&gt;is the Togi user ultimately responsible for this context?&lt;br&gt;(org chart may become pilot requirement to infer this)" style="fontColor=#000000;rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="150" width="340" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Skip WOO workflow&lt;br&gt;(prevents dashboard flooding with 'correct but irrelevant' items)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="660" y="175" width="260" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="3" target="5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="8" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="4" target="5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="9" value="no" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="5" target="6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="10" value="CONTEXT ACTIVE DETERMINATION&lt;br&gt;state machine: context type + thread state + CRM stage (default below-threshold = active)&lt;br&gt;re-eval: weekly (dormant 14d+) · monthly (60d+)&lt;br&gt;closure requires dormancy + corroborating signal — dormancy alone NEVER closes" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="320" width="480" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="yes" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="5" target="10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="12" value="Reactivation rules:&lt;br&gt;closed ≤90d → reactivate&lt;br&gt;&amp;gt;90d → NEW context, soft-linked (inherits entity refs, not records/state)&lt;br&gt;user-dismissed → never reactivates" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="700" y="320" width="330" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="PER-RECORD EVALUATION&lt;br&gt;(parallel, independent, per current waiting-on record)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="150" y="470" width="480" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="COVERAGE GATE:&lt;br&gt;triggering message fully captured by existing record evaluations?&lt;br&gt;(default below-threshold = captured)" style="fontColor=#000000;rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="570" width="340" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="NEW-RECORD EVALUATION&lt;br&gt;requires HIGH confidence on actor AND action&lt;br&gt;default: 1 record per context — extras need evidence of independent workstream&lt;br&gt;consolidate sub-questions of one thread into ONE record (Jul 15)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="580" width="380" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="10" target="13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="17" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="13" target="14" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="18" value="incomplete" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="14" target="15" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="19" value="CONFIDENCE ROUTING (per change type):&lt;br&gt;high → auto-apply + 24h undo (undo cascades revert changes tied to that closure)&lt;br&gt;medium → soft confirm&lt;br&gt;low → no change" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="740" width="440" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="captured" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="14" target="19" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="21" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="15" target="19" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="22" value="RELEVANCE DECAY:&lt;br&gt;high → medium_active (days 0-14, no engagement) → low_relevance (day 14+: faded, 'stale' label, out of Review Queue)&lt;br&gt;14-day counter resets ONLY on user engagement, not pipeline evals" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="740" width="380" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="AWAITING DASHBOARD CARD&lt;br&gt;Title: Company – Customer – Product · Subtitle: Who – What – By when&lt;br&gt;sorted by Penalty/Trajectory score (see prioritization diagram) · actions: mark complete · draft follow-up (Togi) · delete" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="150" y="890" width="560" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="19" target="23" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="25" value="REVIEW QUEUE: records to verify + no-detection contexts&lt;br&gt;badge: &amp;lt;5 none · 5-19 neutral · 20+ suggest clear · 50 most recent, paginated" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="760" y="890" width="380" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="Manual entry (Gmail overlay) = ground truth: actor + action required, optional due date · dedup check (actor match + semantic similarity) prompts if similar record exists" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1010" width="560" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="Targets: update precision ≥95% · new-record precision ≥97% · soft-confirm acceptance ≥75% · resurrection ≥85% · no-detection ≥80% · context-active ≥85%" style="fontColor=#000000;text;html=1;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="760" y="1010" width="420" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

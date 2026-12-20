@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "As built: one DigitalOcean droplet",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "request-path",
+        "label": "A user opens a thread",
+        "focus": [
+          "ext",
+          "web",
+          "nginx",
+          "api",
+          "pg"
+        ],
+        "note": "Extension and dashboard hit one origin; nginx proxies to FastAPI, which reads Postgres."
+      },
+      {
+        "id": "scan-path",
+        "label": "Background scanning",
+        "focus": [
+          "beat",
+          "redis",
+          "workers",
+          "gmail",
+          "gemini",
+          "pg"
+        ],
+        "note": "Beat schedules scans; Celery fans out one task per user, reads Gmail, calls Gemini, writes commitments."
+      },
+      {
+        "id": "live-updates",
+        "label": "Live updates",
+        "focus": [
+          "workers",
+          "redis",
+          "api",
+          "ext"
+        ],
+        "note": "Workers publish through Redis; Socket.IO pushes card changes to every open surface."
+      },
+      {
+        "id": "delivery",
+        "label": "How code ships",
+        "focus": [
+          "gha",
+          "api",
+          "nginx"
+        ],
+        "note": "CI lints and tests, rsyncs the built SPA, and the droplet rebuilds containers."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Chrome extension",
+      "sublabel": "Gmail sidebar",
+      "pos": [
+        20,
+        200
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "primary surface"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "React 18 · Vite",
+      "brand": "react",
+      "pos": [
+        20,
+        400
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "security",
+      "label": "nginx",
+      "sublabel": "TLS · rate limits",
+      "pos": [
+        240,
+        300
+      ],
+      "size": [
+        140,
+        62
+      ],
+      "tag": "single origin"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "FastAPI + Socket.IO",
+      "brand": "fastapi",
+      "pos": [
+        450,
+        300
+      ],
+      "size": [
+        140,
+        62
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL 14",
+      "sublabel": "Alembic schema",
+      "brand": "postgresql",
+      "pos": [
+        660,
+        470
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "messagebus",
+      "label": "Redis 7",
+      "sublabel": "broker · pub/sub",
+      "brand": "redis",
+      "pos": [
+        660,
+        300
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "beat",
+      "type": "backend",
+      "label": "celery-beat",
+      "sublabel": "scan schedule",
+      "pos": [
+        660,
+        120
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "workers",
+      "type": "backend",
+      "label": "Celery workers",
+      "sublabel": "fan-out · detect",
+      "pos": [
+        880,
+        300
+      ],
+      "size": [
+        170,
+        62
+      ]
+    },
+    {
+      "id": "gmail",
+      "type": "external",
+      "label": "Gmail + Calendar API",
+      "sublabel": "read-only OAuth",
+      "pos": [
+        1110,
+        170
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "label": "Gemini 2.5 Flash",
+      "sublabel": "8 logged call sites",
+      "brand": "google-gemini",
+      "pos": [
+        1110,
+        430
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "gha",
+      "type": "cloud",
+      "label": "GitHub Actions",
+      "sublabel": "CI · deploy",
+      "brand": "github-actions",
+      "pos": [
+        450,
+        600
+      ],
+      "size": [
+        150,
+        62
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "DigitalOcean droplet · Docker Compose · 1 vCPU / 2 GB",
+      "wraps": [
+        "nginx",
+        "api",
+        "pg",
+        "redis",
+        "beat",
+        "workers"
+      ],
+      "pad": 26
+    }
+  ],
+  "connections": [
+    {
+      "from": "ext",
+      "to": "nginx",
+      "label": "HTTPS /api",
+      "variant": "emphasis"
+    },
+    {
+      "from": "web",
+      "to": "nginx",
+      "label": "HTTPS"
+    },
+    {
+      "from": "nginx",
+      "to": "api",
+      "label": "proxy",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "pg",
+      "label": "SQL"
+    },
+    {
+      "from": "api",
+      "to": "redis",
+      "label": "pub/sub",
+      "variant": "dashed"
+    },
+    {
+      "from": "beat",
+      "to": "redis",
+      "label": "schedule",
+      "variant": "dashed",
+      "labelAt": [
+        735,
+        240
+      ]
+    },
+    {
+      "from": "redis",
+      "to": "workers",
+      "label": "tasks",
+      "variant": "emphasis"
+    },
+    {
+      "from": "workers",
+      "to": "gmail",
+      "label": "read mail"
+    },
+    {
+      "from": "workers",
+      "to": "gemini",
+      "label": "detect"
+    },
+    {
+      "from": "workers",
+      "to": "pg",
+      "label": "write"
+    },
+    {
+      "from": "gha",
+      "to": "api",
+      "label": "deploy",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Why one box",
+      "items": [
+        "Two engineers, two pilot users: one droplet we understood end to end",
+        "Golden snapshot restores a full droplet in about 3 minutes"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "One origin",
+      "items": [
+        "nginx serves the SPA, /api and /socket.io from one host",
+        "No CORS; the extension pins one host permission"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hardening",
+      "items": [
+        "OAuth tokens encrypted at rest (Fernet)",
+        "Least-privilege DB role, SCRAM auth"
+      ]
+    }
+  ]
+}

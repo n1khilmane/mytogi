@@ -1,0 +1,62 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Prioritization" id="prioritization">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1300" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Priority Scoring Engine (spec v1.0 — target)" style="fontColor=#000000;text;html=1;fontSize=16;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="15" width="600" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="STATUS (Jul 2026): scoring OFF in product — interim = manual ordering: '# in agenda', reorder panel in Gmail overlay (drag vs neighbors, ~25 cap), unassigned queue on dashboard. Spec below is the target for re-enable once context is richer." style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="60" y="55" width="920" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="RE-SCORE TRIGGERS (material change only):&lt;br&gt;new thread message · dependency status change · deal change (stage / amount / stakeholder / close date) · manual override · 48h+ staleness (daily refresh) · profile change&lt;br&gt;NOT: page loads · passive viewing · minor CRM edits&lt;br&gt;debounce 4h · max 1 re-score / 6h · lazy refresh &amp;gt;7bd stale on dashboard open" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="160" width="430" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Context Assembly Service&lt;br&gt;(commitment + context + history + User Responsibility Profile)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="180" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="LLM DUAL-QUESTION SCORING (temp 0, JSON, ≤256 tokens)&lt;br&gt;Q1: PENALTY of inaction (1-10) + justification&lt;br&gt;Q2: RETURN on completion (1-10) + justification" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="560" y="300" width="360" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Composite = ((Penalty × 0.55) + (Return × 0.45)) × 10 → range 10-100&lt;br&gt;55/45: downside is more certain than upside; corrects bias toward aspirational work" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="430" width="360" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="Score cache + 'priority_scored' event&lt;br&gt;(MUST store both subscores + justifications + previous composite — calibration data)" style="fontColor=#000000;shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="550" width="360" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="RENDER-TIME DECAY (deterministic, no LLM):&lt;br&gt;explicit deadline: overdue 3d+ ×1.30 … due 4d+ ×1.00&lt;br&gt;no deadline: 0-2d ×1.00 … 21d+ ×1.20&lt;br&gt;Displayed = min(cached × modifier, 100)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="380" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="10" value="Dashboard / overlay render — ALWAYS from cache (scoring is async)&lt;br&gt;badge 0-100: green 1-39 · amber 40-69 · red 70-100 · sort stable during session" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="580" width="380" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="MANUAL OVERRIDE: store original + override + context · 'manually adjusted' indicator · deviation &amp;gt;20 pts → caution nudge ('Togi scored X because Y — sure?') · persists until next re-score trigger, then clears with notification" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="60" y="700" width="380" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="LEARNING / CALIBRATION (Phase 4):&lt;br&gt;per-user 55/45 weight shift · commitment-type offsets · few-shot anchors from user's own history&lt;br&gt;signals: action-order mismatch · overrides · dismissals · deal outcomes · thumbs up/down" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="560" y="700" width="440" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="WOO VARIANT (spec v8): ((Penalty × 0.55) + (TRAJECTORY × 0.45)) × 10&lt;br&gt;Trajectory = position vs envisioned timeline. Timeline tiers: 1) explicit signal → 2) cadence defaults (sales deal 3bd · procurement/legal 7d · internal 2d · partner 5d, per-account overrides) → 3) ask user&lt;br&gt;decay: +1 trajectory / business day past due (cap 10) · +5 per failed nudge (cap +15)&lt;br&gt;&amp;lt;40 auto-collapse 'tracked, not urgent' · 60-79 nudge within 24h · 80-100 intervene now" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="850" width="700" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Cost / perf: ~21-50 LLM calls/user/day · &amp;lt;$1/user/day&lt;br&gt;Open: batching · failure fallback (retry once → cached) · token-limit truncation · 100+ commitment scaling · ±2pt variance testing" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="800" y="850" width="420" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="4" target="5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="21" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="5" target="6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="22" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="6" target="7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="23" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="7" target="8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="24" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="8" target="9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="25" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="9" target="10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="26" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="10" target="11" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="27" value="override = re-score trigger" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" source="11" target="4" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="30" y="755"/><mxPoint x="30" y="230"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" value="telemetry" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" source="8" target="12" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

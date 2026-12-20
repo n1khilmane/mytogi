@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Extension Client Runtime (Sep 2026)",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "thread-open",
+        "label": "Thread open",
+        "focus": ["gmailpage", "sidebar", "apits", "sw", "api"],
+        "note": "One navigation = 5 concurrent GETs, proxied via the service worker. No cache, no abort: reopening a thread repeats all 5."
+      },
+      {
+        "id": "pollers",
+        "label": "Background pollers",
+        "focus": ["sw", "api"],
+        "note": "Badge poll hits pending-actions every 60s per install, Gmail open or not; the sidebar refetches the same feed from 17 call sites."
+      },
+      {
+        "id": "state-auth",
+        "label": "State and auth",
+        "focus": ["popup", "store", "apits"],
+        "note": "JWT pasted by hand, never refreshed; every API call re-reads token and base URL from chrome.storage."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "gmailpage",
+      "type": "external",
+      "label": "Gmail",
+      "sublabel": "mail.google.com",
+      "pos": [40, 180],
+      "size": [150, 64]
+    },
+    {
+      "id": "sidebar",
+      "type": "frontend",
+      "label": "Sidebar.tsx",
+      "sublabel": "2,132 lines, 28 useState",
+      "pos": [300, 180],
+      "size": [160, 64],
+      "tag": "no cache"
+    },
+    {
+      "id": "apits",
+      "type": "frontend",
+      "label": "api.ts",
+      "sublabel": "28 endpoint functions",
+      "pos": [580, 180],
+      "size": [150, 64],
+      "tag": "no abort"
+    },
+    {
+      "id": "sw",
+      "type": "frontend",
+      "label": "Service worker",
+      "sublabel": "fetch proxy + 2 alarms",
+      "pos": [840, 180],
+      "size": [170, 64],
+      "tag": "polls forever"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Togi API",
+      "sublabel": "nginx + FastAPI (01-02)",
+      "pos": [1130, 180],
+      "size": [160, 64]
+    },
+    {
+      "id": "popup",
+      "type": "frontend",
+      "label": "Popup",
+      "sublabel": "manual JWT paste",
+      "pos": [300, 400],
+      "size": [150, 64],
+      "tag": "no refresh"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "chrome.storage.local",
+      "sublabel": "token + URLs only",
+      "pos": [580, 400],
+      "size": [160, 64],
+      "tag": "no response cache"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Chrome extension (MV3, content bundle 1.34MB)",
+      "wraps": ["sidebar", "apits", "sw", "popup", "store"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "gmail-sidebar",
+      "from": "gmailpage",
+      "to": "sidebar",
+      "label": "navigation, 100ms debounce",
+      "labelAt": [245, 258]
+    },
+    {
+      "id": "sidebar-apits",
+      "from": "sidebar",
+      "to": "apits",
+      "label": "5 GETs/open, 17 refetch sites",
+      "variant": "emphasis",
+      "labelAt": [520, 258]
+    },
+    {
+      "id": "apits-sw",
+      "from": "apits",
+      "to": "sw",
+      "label": "FETCH message proxy"
+    },
+    {
+      "id": "sw-api",
+      "from": "sw",
+      "to": "api",
+      "label": "all sidebar traffic",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sw-api-badge",
+      "from": "sw",
+      "to": "api",
+      "label": "badge poll 60s, Gmail closed too",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [[925, 110], [1210, 110]],
+      "labelAt": [1067, 98]
+    },
+    {
+      "id": "apits-store",
+      "from": "apits",
+      "to": "store",
+      "label": "token + URL read per call",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "popup-store",
+      "from": "popup",
+      "to": "store",
+      "label": "paste JWT"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Per thread open",
+      "items": [
+        "5 GETs: contextual-commitments, completion-prompts, closures, drafts, pending-actions (Sidebar.tsx:177-182, 206-217)",
+        "No client cache: reopening the same thread refetches everything",
+        "No AbortController: fetches for a left thread still set state"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "pending-actions has two pollers",
+      "items": [
+        "Service worker: every 60s forever, badge only (service-worker.ts:64-79, 306)",
+        "Sidebar: 17 call sites, full-feed refetch after every action",
+        "Plus redetect status poll every 3s (Sidebar.tsx:627-657)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Structure ceilings",
+      "items": [
+        "Sidebar.tsx 2,132 lines, 28 useState, no hooks layer",
+        "api.ts 1,092 lines; token + URL from chrome.storage per call (api.ts:73-79)",
+        "429/503 swallowed into empty arrays: rate-limited user sees an empty sidebar"
+      ]
+    }
+  ]
+}

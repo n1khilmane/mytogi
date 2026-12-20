@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Target UI Topology",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "phase1",
+        "label": "Phase 1: request diet",
+        "focus": ["gmailtab", "sidebar", "cache", "sw"],
+        "note": "Service worker becomes the only pending-actions caller, gated on a Gmail tab; sidebar reads a per-thread cache with abort."
+      },
+      {
+        "id": "phase23",
+        "label": "Phases 2-3: one endpoint",
+        "focus": ["sidebar", "cache", "api", "redis", "pg"],
+        "note": "Sidebar splits into hooks + panels; thread-context replaces 5 GETs with 1, answered from the Redis read cache (04 P3)."
+      },
+      {
+        "id": "phase4",
+        "label": "Phase 4: dashboard",
+        "focus": ["dash", "socket", "api"],
+        "note": "Lazy routes shrink the 1.9MB chunk; memoized task card; socket events finally cover the counterparty panels."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "gmailtab",
+      "type": "external",
+      "label": "Gmail tab",
+      "sublabel": "open/close events",
+      "pos": [40, 110],
+      "size": [150, 64]
+    },
+    {
+      "id": "sidebar",
+      "type": "frontend",
+      "label": "Sidebar panels",
+      "sublabel": "useThreadData hooks",
+      "pos": [330, 110],
+      "size": [160, 64],
+      "tag": "P2 split"
+    },
+    {
+      "id": "sw",
+      "type": "frontend",
+      "label": "Service worker",
+      "sublabel": "single pending-actions owner",
+      "pos": [620, 40],
+      "size": [170, 64],
+      "tag": "P1"
+    },
+    {
+      "id": "cache",
+      "type": "frontend",
+      "label": "Thread cache",
+      "sublabel": "5-min TTL + abort",
+      "pos": [330, 280],
+      "size": [160, 64],
+      "tag": "P1"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "GET thread-context",
+      "pos": [900, 250],
+      "size": [160, 64],
+      "tag": "P3"
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis read cache",
+      "sublabel": "30-60s TTL (04 P3)",
+      "pos": [1180, 130],
+      "size": [160, 64]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "one bundle per miss",
+      "pos": [1180, 370],
+      "size": [160, 64]
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "lazy routes, memo card",
+      "pos": [40, 480],
+      "size": [160, 64],
+      "tag": "P4"
+    },
+    {
+      "id": "socket",
+      "type": "messagebus",
+      "label": "Socket.IO",
+      "sublabel": "counterparty events",
+      "pos": [620, 480],
+      "size": [160, 64],
+      "tag": "P4"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Chrome extension (MV3)",
+      "wraps": ["sidebar", "sw", "cache"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "tab-sidebar",
+      "from": "gmailtab",
+      "to": "sidebar",
+      "label": "navigation"
+    },
+    {
+      "id": "tab-sw",
+      "from": "gmailtab",
+      "to": "sw",
+      "label": "tab events gate badge alarm",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "left",
+      "via": [[115, 72]]
+    },
+    {
+      "id": "sidebar-cache",
+      "from": "sidebar",
+      "to": "cache",
+      "label": "read-through, abort stale",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [410, 188]
+    },
+    {
+      "id": "sw-sidebar",
+      "from": "sw",
+      "to": "sidebar",
+      "label": "broadcast feed + badge",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "via": [[705, 142]]
+    },
+    {
+      "id": "cache-api",
+      "from": "cache",
+      "to": "api",
+      "label": "1 GET cold, 0 warm",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "sw-api",
+      "from": "sw",
+      "to": "api",
+      "label": "poll only while Gmail open",
+      "fromSide": "right",
+      "toSide": "top",
+      "via": [[980, 72]]
+    },
+    {
+      "id": "api-redis",
+      "from": "api",
+      "to": "redis",
+      "label": "hit ~80%",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "api-pg",
+      "from": "api",
+      "to": "pg",
+      "label": "on miss: one bundle",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "dash-api",
+      "from": "dash",
+      "to": "api",
+      "label": "REST, lazy routes",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [[120, 590], [980, 590]],
+      "labelAt": [560, 602]
+    },
+    {
+      "id": "api-socket",
+      "from": "api",
+      "to": "socket",
+      "label": "emit via Redis manager",
+      "variant": "dashed"
+    },
+    {
+      "id": "socket-dash",
+      "from": "socket",
+      "to": "dash",
+      "label": "push invalidation",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Thread open, before and after",
+      "items": [
+        "Today: 5 GETs, ~30 Postgres queries per open",
+        "Target: 1 GET answered from Redis; warm reopen = 0 requests",
+        "pending-actions rides the same response; badge and feed always agree"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Request budget @100 users",
+      "items": [
+        "~286 req/min today, ~95 after phases 1+3",
+        "Badge poll only while a Gmail tab exists",
+        "Post-action: apply the mutation response, no full-feed refetch"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Dashboard phase 4",
+      "items": [
+        "React.lazy all 11 routes: 1.9MB chunk splits, mockups leave prod path",
+        "React.memo on SortableTaskCard: one card re-renders per change",
+        "Query keys unified in the factory; counterparty panels get socket coverage"
+      ]
+    }
+  ]
+}

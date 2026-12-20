@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Togi Current System (Aug 2026)",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "request-path",
+        "label": "Request path",
+        "focus": [
+          "ext",
+          "dash",
+          "nginx",
+          "api",
+          "pg"
+        ],
+        "note": "Extension and dashboard traffic through nginx into 2 uvicorn workers, every request hitting Postgres (auth lookup + data)."
+      },
+      {
+        "id": "background-path",
+        "label": "Background path",
+        "focus": [
+          "beat",
+          "redis",
+          "worker",
+          "gmail",
+          "gemini",
+          "pg"
+        ],
+        "note": "Beat fires 12 periodic tasks into one Redis queue; one Celery worker (concurrency=1) scans every user serially."
+      },
+      {
+        "id": "hotspots",
+        "label": "Scaling hotspots",
+        "focus": [
+          "api",
+          "worker",
+          "pg",
+          "redis"
+        ],
+        "note": "In-memory rate limiter and in-process Socket.IO already split across 2 API workers; pool math approaches Postgres max_connections."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Chrome Extension",
+      "sublabel": "Gmail sidebar + badge",
+      "pos": [
+        40,
+        110
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "primary surface"
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "React on Vercel",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "security",
+      "label": "nginx",
+      "sublabel": "TLS, 30r/s burst 50 per IP",
+      "pos": [
+        300,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "uvicorn x2 workers",
+      "pos": [
+        570,
+        180
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "sync DB in async"
+    },
+    {
+      "id": "beat",
+      "type": "backend",
+      "label": "Celery Beat",
+      "sublabel": "12 periodic tasks",
+      "pos": [
+        300,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "broker + locks, 100mb",
+      "pos": [
+        570,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Celery Worker",
+      "sublabel": "concurrency=1, serial",
+      "pos": [
+        880,
+        480
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "single slot"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL 14",
+      "sublabel": "pool 10+20 per process",
+      "pos": [
+        880,
+        330
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "max_conn 100"
+    },
+    {
+      "id": "gmail",
+      "type": "external",
+      "label": "Gmail / Calendar API",
+      "sublabel": "list + get per user",
+      "pos": [
+        1170,
+        180
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "label": "Gemini 2.5 Flash",
+      "sublabel": "2-6 calls per email",
+      "pos": [
+        880,
+        630
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "hubspot",
+      "type": "external",
+      "label": "HubSpot",
+      "sublabel": "sync domain lookup",
+      "pos": [
+        1170,
+        630
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "togi-agent",
+      "sublabel": "LangGraph :3002, chat off",
+      "pos": [
+        570,
+        40
+      ],
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "DigitalOcean droplet 2GB / 1 vCPU (docker compose)",
+      "wraps": [
+        "nginx",
+        "api",
+        "beat",
+        "redis",
+        "worker",
+        "pg",
+        "agent"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ext-nginx",
+      "from": "ext",
+      "to": "nginx",
+      "label": "5 GETs per open, 1/min poll",
+      "variant": "emphasis",
+      "labelAt": [
+        245,
+        96
+      ]
+    },
+    {
+      "id": "dash-nginx",
+      "from": "dash",
+      "to": "nginx",
+      "label": "REST + Socket.IO"
+    },
+    {
+      "id": "nginx-api",
+      "from": "nginx",
+      "to": "api",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-pg",
+      "from": "api",
+      "to": "pg",
+      "label": "SELECT users + 4-9 queries",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [
+        [
+          650,
+          362
+        ]
+      ],
+      "labelAt": [
+        765,
+        350
+      ]
+    },
+    {
+      "id": "api-agent",
+      "from": "api",
+      "to": "agent",
+      "label": "SSE chat (off)",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDx": 50
+    },
+    {
+      "id": "api-gmail",
+      "from": "api",
+      "to": "gmail",
+      "label": "thread fetch, drafts",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "beat-redis",
+      "from": "beat",
+      "to": "redis",
+      "label": "enqueue with expires"
+    },
+    {
+      "id": "redis-worker",
+      "from": "redis",
+      "to": "worker",
+      "label": "one task at a time",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-pg",
+      "from": "worker",
+      "to": "pg",
+      "label": "15-25 writes per email",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDx": 80
+    },
+    {
+      "id": "worker-gmail",
+      "from": "worker",
+      "to": "gmail",
+      "label": "scan every 30s / 15s",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "worker-gemini",
+      "from": "worker",
+      "to": "gemini",
+      "label": "detect + classify",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        1030,
+        590
+      ]
+    },
+    {
+      "id": "worker-hubspot",
+      "from": "worker",
+      "to": "hubspot",
+      "label": "kill filter, 5s sync call",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Request path",
+      "items": [
+        "JWT decode + SELECT users on every request (auth.py:220)",
+        "async def handlers call sync SQLAlchemy: DB blocks the loop",
+        "slowapi in-memory, per IP, only auth + gmail routes"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Background path",
+      "items": [
+        "scan_emails 30s: all users serial under a 300s lock",
+        "scan_sent 15s + seal 60s: no lock, dropped when expired",
+        "Per new email: 2-6 Gemini calls, 15-25 DB round-trips"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Already wrong at 2 workers",
+      "items": [
+        "Socket.IO without Redis manager: events reach one process",
+        "Rate limit counters per process: limit x2",
+        "90+ DB connections possible vs max_connections 100"
+      ]
+    }
+  ]
+}

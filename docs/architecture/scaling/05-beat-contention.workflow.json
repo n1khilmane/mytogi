@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Celery Beat Contention at 100 Users",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "schedules",
+        "label": "What beat fires",
+        "focus": [
+          "b_scan",
+          "b_sent",
+          "b_seal",
+          "b_sweeps",
+          "queue"
+        ],
+        "note": "12 schedules, one Redis queue, no task_routes (celery_app.py:34-114). Each entry carries an expires window."
+      },
+      {
+        "id": "single-slot",
+        "label": "The single slot",
+        "focus": [
+          "queue",
+          "lock",
+          "loop",
+          "llm"
+        ],
+        "note": "worker_concurrency=1 (celery_app.py:28): every user scanned serially inside one task under a 300s lock."
+      },
+      {
+        "id": "failures",
+        "label": "Failure chain",
+        "focus": [
+          "loop",
+          "dropped",
+          "overlap",
+          "lag"
+        ],
+        "note": "Tick overruns 30s; queued tasks expire and are dropped; lock expires mid-scan so the next tick overlaps."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "beat",
+      "label": "Celery Beat (in-memory schedule)"
+    },
+    {
+      "id": "redis",
+      "label": "Redis queue"
+    },
+    {
+      "id": "worker",
+      "label": "Celery worker, concurrency = 1"
+    },
+    {
+      "id": "outcome",
+      "label": "What users see",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p_sched",
+      "label": "Schedule",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "p_run",
+      "label": "Serial execution",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "p_fail",
+      "label": "Under load",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "b_scan",
+      "lane": "beat",
+      "col": 0,
+      "type": "messagebus",
+      "label": "scan_emails",
+      "sublabel": "every 30s",
+      "tag": "expires 90s"
+    },
+    {
+      "id": "b_sent",
+      "lane": "beat",
+      "col": 2,
+      "type": "messagebus",
+      "label": "scan_sent",
+      "sublabel": "every 15s",
+      "tag": "expires 45s"
+    },
+    {
+      "id": "b_seal",
+      "lane": "beat",
+      "col": 3,
+      "type": "messagebus",
+      "label": "seal_drafts",
+      "sublabel": "every 60s",
+      "tag": "expires 120s"
+    },
+    {
+      "id": "b_sweeps",
+      "lane": "beat",
+      "col": 5,
+      "type": "messagebus",
+      "label": "9 sweeps",
+      "sublabel": "1h to 24h",
+      "tag": "no locks"
+    },
+    {
+      "id": "queue",
+      "lane": "redis",
+      "col": 2,
+      "type": "messagebus",
+      "label": "celery queue",
+      "sublabel": "single FIFO",
+      "tag": "expiry at dequeue",
+      "width": 140
+    },
+    {
+      "id": "lock",
+      "lane": "worker",
+      "col": 0,
+      "type": "security",
+      "label": "SETNX lock",
+      "sublabel": "TTL 300s"
+    },
+    {
+      "id": "loop",
+      "lane": "worker",
+      "col": 2,
+      "type": "backend",
+      "label": "user loop",
+      "sublabel": "all users, serial",
+      "tag": "1-2s per user"
+    },
+    {
+      "id": "llm",
+      "lane": "worker",
+      "col": 3,
+      "type": "cloud",
+      "label": "per new email",
+      "sublabel": "2-6 Gemini calls",
+      "tag": "5-20s each"
+    },
+    {
+      "id": "overlap",
+      "lane": "outcome",
+      "col": 0,
+      "type": "security",
+      "label": "lock expires",
+      "sublabel": "scans overlap"
+    },
+    {
+      "id": "dropped",
+      "lane": "outcome",
+      "col": 3,
+      "type": "security",
+      "label": "tasks dropped",
+      "sublabel": "expired in queue"
+    },
+    {
+      "id": "lag",
+      "lane": "outcome",
+      "col": 5,
+      "type": "external",
+      "label": "stale badge",
+      "sublabel": "closure lag",
+      "tag": "minutes to hours"
+    }
+  ],
+  "edges": [
+    {
+      "id": "scan-q",
+      "from": "b_scan",
+      "to": "queue",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sent-q",
+      "from": "b_sent",
+      "to": "queue",
+      "variant": "default"
+    },
+    {
+      "id": "seal-q",
+      "from": "b_seal",
+      "to": "queue",
+      "variant": "default"
+    },
+    {
+      "id": "sweeps-q",
+      "from": "b_sweeps",
+      "to": "queue",
+      "variant": "dashed"
+    },
+    {
+      "id": "q-lock",
+      "from": "queue",
+      "to": "lock",
+      "label": "one task at a time",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        194,
+        291
+      ]
+    },
+    {
+      "id": "lock-loop",
+      "from": "lock",
+      "to": "loop",
+      "variant": "emphasis"
+    },
+    {
+      "id": "loop-llm",
+      "from": "loop",
+      "to": "llm",
+      "label": "new mail",
+      "variant": "emphasis",
+      "labelAt": [
+        365,
+        329
+      ]
+    },
+    {
+      "id": "loop-overlap",
+      "from": "loop",
+      "to": "overlap",
+      "label": "100 users > 300s",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "llm-dropped",
+      "from": "llm",
+      "to": "dropped",
+      "label": "tick > 45s",
+      "variant": "security",
+      "role": "error",
+      "labelAt": [
+        430,
+        415
+      ]
+    },
+    {
+      "id": "dropped-lag",
+      "from": "dropped",
+      "to": "lag",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Failure chain",
+      "items": [
+        "100 users x 1-2s list+dedup = 100-200s per tick with zero new mail",
+        "Any new email adds 5-20s of serial Gemini calls inside the same task",
+        "scan_sent (expires 45s) and seal_drafts (120s) wait behind it and are discarded at dequeue"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Why it is invisible today",
+      "items": [
+        "Dropped tasks log nothing user-facing; Ch2 closure just arrives late",
+        "Lock expiry at 300s lets the next scan_emails start while the previous still runs: duplicate detections",
+        "Only scan_emails and sync_read_state hold locks (tasks.py:56-64, 265-269)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fix shape (rollout 04)",
+      "items": [
+        "Beat task fans out one scan_user(user_id) per user; worker -Q scan --concurrency 4",
+        "Separate -Q maintenance worker for sweeps so they never block scans",
+        "Per-user Redis lock; sent-scan folded into the per-user task; Gmail push later"
+      ]
+    }
+  ]
+}

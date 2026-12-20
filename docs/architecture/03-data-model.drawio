@@ -1,0 +1,119 @@
+<mxfile host="65bd71144e">
+    <diagram name="Data Model" id="data-model">
+        <mxGraphModel dx="649" dy="487" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="950" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="Data Model — Commitment Graph (Data Infrastructure Spec v1.0)" style="fontColor=#000000;text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="15" width="700" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="&lt;b&gt;ACCOUNT&lt;/b&gt; (never closes)&lt;br&gt;type: customer | partner | distributor | kol | regulatory&lt;br&gt;stakeholder_map · communication_baseline&lt;br&gt;relationship_health (computed rollup)" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="70" y="70" width="280" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="&lt;b&gt;CONTEXT&lt;/b&gt;&lt;br&gt;type: deal | project | program&lt;br&gt;hierarchy: Program → Project → Deal&lt;br&gt;deal close-won → spawns Impl. Project / AM Program&lt;br&gt;state: active | closed (SEPARATE from record states)&lt;br&gt;account_ids[] (multi-account supported)&lt;br&gt;type transitions preserve ID + history" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="420" y="70" width="330" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="&lt;b&gt;PERSON ENTITY&lt;/b&gt;&lt;br&gt;identifiers[]: all emails, Slack IDs, CRM IDs&lt;br&gt;side: internal | external · roles per context&lt;br&gt;resolution: deterministic email → probabilistic → human confirm (learning = moat)" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="830" y="70" width="300" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="&lt;b&gt;USER RESPONSIBILITY PROFILE&lt;/b&gt;&lt;br&gt;role title + description&lt;br&gt;3-7 core responsibility areas&lt;br&gt;current-quarter priorities · reporting structure&lt;br&gt;onboarding-collected, user-editable&lt;br&gt;injected into EVERY scoring prompt" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="1180" y="70" width="280" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="&lt;b&gt;COMMITMENT&lt;/b&gt; (atomic unit — 'a promise, explicit or implied')&lt;br&gt;persistent ID at detection — every later touchpoint = event on this ID&lt;br&gt;type: 9 types · origin: human | agent · direction: made | received&lt;br&gt;status: proposed / accepted / in_progress / blocked / awaiting_review / completed / cancelled&lt;br&gt;priority_score 0-100 + one-line reasoning&lt;br&gt;primary_context_id (exactly 1) · secondary_context_ids[]&lt;br&gt;&lt;b&gt;first_seen · age · touch_count · nudge_count — NEVER reset by transitions&lt;/b&gt;" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="420" y="290" width="440" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="&lt;b&gt;WAITING-ON RECORD (WOO / Awaiting)&lt;/b&gt;&lt;br&gt;actor(s) · expected action&lt;br&gt;due date (source: explicit-counterparty | explicit-user | inferred)&lt;br&gt;internal/external flag (domain heuristic + override)&lt;br&gt;relevance: high | medium_active (d0-14) | low_relevance (d14+)&lt;br&gt;state: current | closed (terminal / with-successor / context-closed) | dismissed" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="290" width="310" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="&lt;b&gt;EVENT LOG&lt;/b&gt; (append-only, immutable, never overwrite state)&lt;br&gt;detected · contextualized · priority_scored (MUST store full subscores + justifications) · status_changed · dependency_created/resolved · agent_action · human_action · owner_changed · due_date_changed · escalated · comment_added · source_linked" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="920" y="290" width="330" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="&lt;b&gt;SOURCE CACHE&lt;/b&gt; (source-owned, Togi-cached)&lt;br&gt;CRM fields: 60min TTL, webhook-invalidated&lt;br&gt;calendar: 15min TTL · summaries: lazy re-extract&lt;br&gt;raw content: fetched on demand, NOT stored" style="fontColor=#000000;rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;verticalAlign=top;spacingTop=6;" parent="1" vertex="1">
+                    <mxGeometry x="1180" y="330" width="280" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="1 — *" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="3" target="4" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="1 — * (primary)" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="4" target="7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="* — * (secondary)" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" parent="1" source="4" target="7" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="790" y="260"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="23" value="1 — * current records" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="4" target="8" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="1 — * events" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="7" target="9" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="counterparty" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" parent="1" source="5" target="7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="stakeholders" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" parent="1" source="5" target="3" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="980" y="40"/>
+                            <mxPoint x="200" y="40"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="50" value="COMMITMENT STATE MACHINE — CARDINAL RULE: one persistent record, mutable state field. Views (Focus / Awaiting / per-area / All) are queries over ONE table — never move, copy, or re-parent. Metrics never reset." style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;dashed=1;fillColor=none;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="550" width="1400" height="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="51" value="new" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="620" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="52" value="active" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="360" y="620" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="53" value="awaiting" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="600" y="620" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="54" value="returned" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="840" y="620" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="55" value="done" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="620" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="56" value="accepted" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="51" target="52" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="57" value="waiting on reply / counterparty" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="52" target="53" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="58" value="reply arrives — surfaces as 'came back, needs you' (never silently rejoins pile)" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="53" target="54" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="59" value="user re-engages" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="54" target="52" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="910" y="730"/>
+                            <mxPoint x="430" y="730"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="60" value="resolved" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="54" target="55" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="61" value="completed directly" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" parent="1" source="52" target="55" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="430" y="590"/>
+                            <mxPoint x="1150" y="590"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="62" value="dismissed = archived, recoverable;&lt;br&gt;artifact-pair suppressed from re-detection" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="1260" y="620" width="180" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="63" value="Mapping: detection 'proposed' ≈ new · UI 'suggested' = new, 'accepted' = active · completing a commitment may pass through awaiting (post-send follow-up nudge) before done" style="fontColor=#000000;text;html=1;fontSize=11;fontStyle=2;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="755" width="1100" height="40" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

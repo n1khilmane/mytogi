@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="../media/togi-logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Togi: architecture explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1A16;--ink2:#5B544A;--muted:#7A7266;--line:rgba(29,26,22,.10);--paper:#FBF8F2;--bg:#F3EEE4;--bg2:#EAE3D5;--violet:#7C5CFF;--violet-ink:#5A3FD6;--violet-soft:#ECE6FF;--green:#16a34a;--amber:#b45309;--font:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif}
+.tlogo{width:24px;height:24px;display:block;flex:none}
+
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 var(--font);color:var(--ink);background:var(--bg)}
+a{color:var(--violet)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(243,238,228,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:22px;height:56px}
+.brand{display:flex;gap:9px;align-items:center;font-weight:700}
+.tabs a{text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 12px;border-radius:999px}.tabs a:hover{color:var(--ink)}.tabs a.on{background:var(--bg2);color:var(--ink)}
+nav.toc{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.toc a{text-decoration:none;color:var(--muted);font-size:13px;padding:5px 10px;border-radius:999px}
+nav.toc a.on{background:var(--bg2);color:var(--ink)}
+.hero{padding:72px 0 40px}
+.eyebrow{font-size:14px;font-weight:500;color:var(--muted)}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.03em;margin:10px 0 14px;max-width:20ch}
+.hero p{font-size:18px;color:var(--ink2);max-width:62ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:34px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.how{margin-top:26px;font-size:13px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.how span:not(:last-child)::after{content:".";}
+
+section.ch{padding:64px 0;border-top:1px solid var(--line)}
+.ch-grid{display:grid;grid-template-columns:1fr;gap:26px}
+.ch-text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:48px;align-items:start}
+.ch-text>*{grid-column:1}
+.ch-text ul{grid-column:2;grid-row:1 / span 4;margin-top:22px}
+.ch-text .n{font-size:14px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.ch-text h2{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 12px}
+.ch-text p{color:var(--ink2);margin:0 0 12px}
+.ch-text ul{padding-left:18px;margin:0 0 14px;color:var(--ink2)}
+.ch-text li{margin:4px 0}
+.ch-text .open{justify-self:start;display:inline-flex;gap:6px;align-items:center;font-size:13px;text-decoration:none;border:1px solid rgba(29,26,22,.16);background:var(--paper);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.frame{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -30px rgba(15,23,41,.3)}
+.sketch{margin:0}
+.sketch img{display:block;width:100%;height:auto}
+.sketch figcaption{font-size:13px;color:var(--muted);padding:8px 6px 2px}
+.frame iframe{display:block;width:100%;height:min(980px,92vh);min-height:720px;border:0}
+.tip{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.chart{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.chart h3{font-size:14px;margin:0 0 4px}
+.chart .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.bar{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;font-size:12.5px;margin:8px 0}
+.bar .track{height:12px;background:#EAE3D5;border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;background:var(--c,#CFC8BC);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar b{text-align:right;font-weight:600}
+.in .bar .fill{width:var(--w)}
+.donut{display:flex;gap:16px;align-items:center}
+.donut svg{width:110px;height:110px;flex:none}
+.donut .legend div{font-size:12.5px;display:flex;gap:7px;align-items:center;margin:4px 0}
+.donut .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sec-table{width:100%;border-collapse:collapse;font-size:13px}
+.sec-table td{padding:7px 4px;border-top:1px solid #EAE3D5;vertical-align:top}
+.sec-table td:first-child{color:var(--ink2)}
+.ok{color:var(--green);font-weight:600;white-space:nowrap}
+.open-q{color:var(--amber);font-weight:600;white-space:nowrap}
+footer{padding:48px 0 80px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:900px){.ch-text{grid-template-columns:1fr}.ch-text ul{grid-column:1;grid-row:auto;margin-top:0}.frame iframe{height:640px}nav.toc{display:none}}
+@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html" style="text-decoration:none;color:inherit"><img class="tlogo" src="../media/togi-logo.png" alt="">togi</a>
+  <div class="tabs" style="display:flex;gap:4px">
+    <a href="../index.html">Home</a>
+    <a href="../demo/index.html">Demo</a>
+    <a href="../architecture/index.html" class="on">Architecture</a>
+    <a href="../case-study/index.html">Case study</a>
+  </div>
+  <nav class="toc" id="toc">
+    <a href="#deploy">Infrastructure</a><a href="#detect">Detection</a><a href="#life">Lifecycle</a><a href="#ship">Shipping LLM changes</a><a href="#numbers">Scale + security</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Architecture</div>
+    <h1>How Togi was built, one diagram at a time.</h1>
+    <p>Togi read your Gmail, found the promises in it, tracked them in a Gmail sidebar and closed them when the work was done. Two engineers built and ran it for 11 months. Below are the four views that explain the system.</p>
+    <div class="kpis">
+      <div class="kpi"><b>1 droplet</b><span>DigitalOcean, Docker Compose, 2 GB RAM</span></div>
+      <div class="kpi"><b>8 LLM call sites</b><span>15,360 Gemini calls, all logged</span></div>
+      <div class="kpi"><b>10 prompt versions</b><span>shipped behind eval gates</span></div>
+      <div class="kpi"><b>1,187 tests</b><span>plus a replay harness with no LLM spend</span></div>
+      <div class="kpi"><b>0 failures</b><span>50-user load test, p95 about 390 ms</span></div>
+    </div>
+    
+  </section>
+</div>
+
+<section class="ch" id="deploy"><div class="wrap ch-grid">
+  <div class="ch-text">
+    <div class="n">1. Infrastructure</div>
+    <h2>Everything on one small box, on purpose.</h2>
+    <p>Two engineers and two pilot users don't need Kubernetes. They need one machine they understand completely, and a way to restore it in minutes.</p>
+    <ul>
+      <li><b>One origin:</b> nginx serves the React app, <code>/api</code> and <code>/socket.io</code>. There's no CORS, and the extension pins one host.</li>
+      <li><b>Celery beat</b> schedules scans. Workers fan out one task per user on a dedicated queue.</li>
+      <li><b>Redis</b> is the broker, the rate limiter and Socket.IO pub/sub.</li>
+      <li><b>Restore:</b> a golden DigitalOcean snapshot rebuilds the droplet in about 3 minutes.</li>
+    </ul>
+    <a class="open" href="excalidraw/deployment.svg" target="_blank" rel="noopener">Open full size</a>
+  </div>
+  <div><figure class="sketch"><img src="excalidraw/deployment.svg" alt="Togi deployment architecture" loading="lazy"></figure>
+  </div>
+</div></section>
+
+<section class="ch" id="detect"><div class="wrap ch-grid">
+  <div class="ch-text">
+    <div class="n">2. Detection pipeline</div>
+    <h2>Cheap checks first, the model second, code last.</h2>
+    <p>Each email passes through three layers before it can become a card.</p>
+    <ul>
+      <li><b>L1, kill filter:</b> plain rules. About 31% of mail never reached Gemini.</li>
+      <li><b>L2, Gemini:</b> a three-gate test (action, actor, time) with the user's identity and org chart in the prompt.</li>
+      <li><b>L3, code:</b> composes, dedups and filters meeting noise. Three gates hide "waiting on" cards the user doesn't own.</li>
+    </ul>
+    <a class="open" href="excalidraw/detection.svg" target="_blank" rel="noopener">Open full size</a>
+  </div>
+  <div><figure class="sketch"><img src="excalidraw/detection.svg" alt="Togi detection data flow" loading="lazy"></figure>
+  </div>
+</div></section>
+
+<section class="ch" id="life"><div class="wrap ch-grid">
+  <div class="ch-text">
+    <div class="n">3. Commitment lifecycle</div>
+    <h2>Confidence decides who acts.</h2>
+    <p>One rule applied across the product: act when sure, ask when unsure, otherwise stay quiet and log the case.</p>
+    <ul>
+      <li><b>≥ 0.85 with full coverage:</b> closes itself, with undo.</li>
+      <li><b>0.65 to 0.85:</b> a one-tap confirm prompt.</li>
+      <li><b>Below 0.65:</b> silent, but logged for evals.</li>
+      <li><b>Gated cards</b> are hidden, never deleted, so a wrong verdict can be restored.</li>
+    </ul>
+    <a class="open" href="excalidraw/lifecycle.svg" target="_blank" rel="noopener">Open full size</a>
+  </div>
+  <div><figure class="sketch"><img src="excalidraw/lifecycle.svg" alt="Togi commitment lifecycle" loading="lazy"></figure>
+  <div class="chart" style="margin-top:16px">
+    <h3>How completed commitments were closed</h3>
+    <p class="sub">Pilot users, about 566 completions</p>
+    <div class="donut">
+      <svg viewBox="0 0 42 42" aria-label="57% closed from email evidence, 43% by the user">
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="#EAE3D5" stroke-width="6"/>
+        <circle cx="21" cy="21" r="15.9" fill="none" stroke="#7C5CFF" stroke-width="6" stroke-dasharray="57 43" stroke-dashoffset="25"/>
+        <text x="21" y="23.5" text-anchor="middle" font-size="7" font-weight="700" fill="#0f1729">57%</text>
+      </svg>
+      <div class="legend">
+        <div><i style="background:#7C5CFF"></i>Closed from email evidence, no click (about 320)</div>
+        <div><i style="background:#D6CFC2"></i>Closed by the user or a linked task</div>
+      </div>
+    </div>
+  </div></div>
+</div></section>
+
+<section class="ch" id="ship"><div class="wrap ch-grid">
+  <div class="ch-text">
+    <div class="n">4. Shipping LLM changes</div>
+    <h2>A prompt change is a deploy.</h2>
+    <p>Every prompt has a version string, and every Gemini call logs it. A change has to clear these steps:</p>
+    <ul>
+      <li><b>CI:</b> ruff, plus pytest with a replay harness of recorded Gmail and Gemini responses.</li>
+      <li><b>Gate runners at 100%:</b> actor attribution, delegation, ownership and completion.</li>
+      <li><b>Golden set at or above baseline:</b> labelled from real user feedback, about $0.50 per run.</li>
+      <li><b>Ship dark,</b> then flip the flag, with a kill switch ready.</li>
+    </ul>
+    <a class="open" href="excalidraw/llm-change.svg" target="_blank" rel="noopener">Open full size</a>
+  </div>
+  <div><figure class="sketch"><img src="excalidraw/llm-change.svg" alt="Shipping an LLM change" loading="lazy"></figure></div>
+</div></section>
+
+<section class="ch" id="numbers"><div class="wrap">
+  <div class="ch-text" style="position:static;max-width:640px;margin-bottom:24px">
+    <div class="n">5. Scale and security</div>
+    <h2>Measured, then fixed.</h2>
+    <p>Before onboarding more users we audited our own system, fixed what we found, and load-tested the result.</p>
+  </div>
+  <div class="charts" id="charts">
+    <div class="chart">
+      <h3>Client request volume at 100 users</h3>
+      <p class="sub">Requests per minute, modelled</p>
+      <div class="bar"><span>Before</span><div class="track"><div class="fill" style="--w:100%;--c:#CFC8BC"></div></div><b>~286</b></div>
+      <div class="bar"><span>After</span><div class="track"><div class="fill" style="--w:33%;--c:#7C5CFF"></div></div><b>~95</b></div>
+      <p class="sub" style="margin:10px 0 0">A 5-minute extension cache, single-flight requests, and one endpoint instead of four per thread.</p>
+    </div>
+    <div class="chart">
+      <h3>Dashboard entry bundle</h3>
+      <p class="sub">After lazy-loading all 11 routes</p>
+      <div class="bar"><span>Before</span><div class="track"><div class="fill" style="--w:100%;--c:#CFC8BC"></div></div><b>1.9 MB</b></div>
+      <div class="bar"><span>After</span><div class="track"><div class="fill" style="--w:22%;--c:#7C5CFF"></div></div><b>415 KB</b></div>
+    </div>
+    <div class="chart">
+      <h3>Load test on the production droplet</h3>
+      <p class="sub">50 users × 10 min over WAN, 3,535 requests, 0 failures</p>
+      <div class="bar"><span>WAN floor</span><div class="track"><div class="fill" style="--w:66%;--c:#D6CFC2"></div></div><b>258 ms</b></div>
+      <div class="bar"><span>p50</span><div class="track"><div class="fill" style="--w:77%;--c:#B9A6FF"></div></div><b>~300 ms</b></div>
+      <div class="bar"><span>p95</span><div class="track"><div class="fill" style="--w:100%;--c:#7C5CFF"></div></div><b>~390 ms</b></div>
+      <p class="sub" style="margin:10px 0 0">Postgres peaked at 17 connections. Zero LLM calls leaked from the test.</p>
+    </div>
+    <div class="chart">
+      <h3>Where the LLM spend went</h3>
+      <p class="sub">Share of 15,360 Gemini calls</p>
+      <div class="bar"><span>Detection</span><div class="track"><div class="fill" style="--w:45%;--c:#7C5CFF"></div></div><b>45%</b></div>
+      <div class="bar"><span>Scoring*</span><div class="track"><div class="fill" style="--w:22%;--c:#CFC8BC"></div></div><b>22%</b></div>
+      <div class="bar"><span>WOO gates</span><div class="track"><div class="fill" style="--w:16%;--c:#B9A6FF"></div></div><b>16%</b></div>
+      <div class="bar"><span>Completion</span><div class="track"><div class="fill" style="--w:9%;--c:#B9A6FF"></div></div><b>9%</b></div>
+      <div class="bar"><span>Classifier</span><div class="track"><div class="fill" style="--w:7%;--c:#B9A6FF"></div></div><b>7%</b></div>
+      <p class="sub" style="margin:10px 0 0">* LLM priority scoring was retired in July 2026.</p>
+    </div>
+    <div class="chart" style="grid-column:1/-1">
+      <h3>Security release audit: what blocked launch, and what happened</h3>
+      <table class="sec-table">
+        <tr><td>OAuth tokens stored in plaintext</td><td class="ok">Fixed</td><td>Fernet encryption at rest, revocable sessions</td></tr>
+        <tr><td>App connected to Postgres as a superuser with <code>trust</code> auth</td><td class="ok">Fixed</td><td>Least-privilege app role, SCRAM-SHA-256</td></tr>
+        <tr><td>No account deletion</td><td class="ok">Fixed</td><td>Deletion path with tests</td></tr>
+        <tr><td>Agent could read across tenants</td><td class="ok">Fixed</td><td>Tenant-isolation test running in CI</td></tr>
+        <tr><td>No scheduled backups</td><td class="open-q">To confirm</td><td>TODO(Anish/Nikhil)</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<div class="wrap"><footer>
+  Built by Anish Mane &amp; Nikhil Mane, 2026. Diagrams drawn with Excalidraw from the production code and configs. See also the <a href="../demo/index.html">demo</a> and the <a href="../case-study/index.html">case study</a>.
+</footer></div>
+
+<script>
+// Animate bars when the charts scroll in.
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting){ document.getElementById("charts").classList.add("in"); o.disconnect(); } }, {threshold:.2})
+  .observe(document.getElementById("charts"));
+// Highlight the current section in the top nav.
+const links = [...document.querySelectorAll("#toc a")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section.ch").forEach(s => io.observe(s));
+</script>
+</body>
+</html>
