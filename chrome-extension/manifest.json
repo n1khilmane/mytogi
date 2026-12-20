@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Togi - Deal Intelligence",
+  "version": "1.8.5",
+  "description": "AI-powered deal intelligence sidebar for Gmail",
+  "permissions": ["storage", "scripting", "alarms", "identity"],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://app.togi.example/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content/index.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icon-16.png", "icon-48.png", "icon-128.png"],
+      "matches": ["https://mail.google.com/*"]
+    }
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  }
+}
