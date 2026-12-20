@@ -1,0 +1,364 @@
+# Docker Compose configuration for TOGI Production Deployment
+# Optimized for single DigitalOcean Droplet (2GB RAM)
+# Total RAM budget: ~1.78GB
+
+services:
+  # Nginx - Reverse Proxy and SSL Termination
+  nginx:
+    image: nginx:alpine
+    container_name: togi-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./dist:/usr/share/nginx/html:ro
+      - ./site:/usr/share/nginx/site:ro  # marketing page for togi.example (nginx/conf.d/site.conf)
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/lib/letsencrypt:/var/lib/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro  # ACME webroot, renewals without stopping nginx
+    depends_on:
+      - api
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # FastAPI Backend (API Server + Socket.IO)
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: togi-api
+    command: uvicorn app.main:socket_app --host 0.0.0.0 --port 3001 --workers 2
+    # Loopback only: nginx reaches the api over the compose network. Publishing
+    # 3001 on all interfaces would let anyone bypass nginx and, with
+    # FORWARDED_ALLOW_IPS=* below, spoof X-Forwarded-For.
+    ports:
+      - "127.0.0.1:3001:3001"
+    env_file:
+      - .env.prod
+    environment:
+      - ENVIRONMENT=production
+      - PORT=3001
+      # Trust X-Forwarded-For from nginx (uvicorn default trusts 127.0.0.1 only,
+      # so behind the nginx container every request looked like ONE client IP).
+      # Safe only because nginx OVERWRITES the header with $remote_addr (togi.conf) and
+      # 3001 is loopback-only; rate limits key on it.
+      - FORWARDED_ALLOW_IPS=*
+      - FEEDBACK_UPLOAD_DIR=/app/uploads/feedback
+      # FEEDBACK_TEAM_USER_IDS (comma-separated user ids for the feedback dashboard; empty = nobody)
+      # comes from .env.prod via env_file. Do not list it here: an `environment:` entry is
+      # interpolated from the shell/.env, not .env.prod, and would override it with an empty value.
+    volumes:
+      - feedback_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # Celery Worker (Background Jobs)
+  # Queues: `celery` (Celery's default — all periodic sweeps + legacy all-users
+  # scans) and `scan` (per-user `scan_user` tasks, only produced with
+  # ENABLE_SCAN_FANOUT=true). Defaults reproduce the pre-fanout single slot. When
+  # enabling fan-out set in .env.prod: ENABLE_SCAN_FANOUT=true,
+  # CELERY_WORKER_QUEUES=celery, and start the scan worker:
+  # `docker compose -f docker-compose.prod.yml --profile scan-fanout up -d`.
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: togi-celery-worker
+    command: >
+      sh -c "celery -A app.jobs.celery_app worker --loglevel=info
+      -Q $${CELERY_WORKER_QUEUES:-celery,scan}
+      --concurrency=$${CELERY_WORKER_CONCURRENCY:-1}"
+    env_file:
+      - .env.prod
+    environment:
+      - ENVIRONMENT=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    healthcheck:
+      # The worker touches /tmp/celery-heartbeat every 30 s (worker_ready signal in
+      # app/jobs/celery_app.py). `celery inspect ping` booted a full Python+Celery process
+      # (~100 MB, whole app import) every 60 s per worker on a 2 GB box.
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/celery-heartbeat 2>/dev/null || echo 0) )) -lt 120"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # Celery scan worker (rollout 04 phase 2, profile-gated). Consumes only `scan`;
+  # each task holds a per-user Redis lock so concurrency > 1 never overlaps a user.
+  # Start with: --profile scan-fanout. Size SCAN_WORKER_CONCURRENCY to RAM
+  # (~190 MB per slot, measured Sep 2026): 1 on the 2 GB droplet, 3 on 4 GB. Two slots
+  # plus the parent exceeded the 512 MB limit and a child was OOM-killed about hourly.
+  celery-scan-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: togi-celery-scan-worker
+    profiles: ["scan-fanout"]
+    command: >
+      sh -c "celery -A app.jobs.celery_app worker --loglevel=info
+      -Q scan --concurrency=$${SCAN_WORKER_CONCURRENCY:-1}
+      -n scan@%h"
+    env_file:
+      - .env.prod
+    environment:
+      - ENVIRONMENT=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      # Heartbeat file, see celery-worker.
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/celery-heartbeat 2>/dev/null || echo 0) )) -lt 120"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # Project Architecture shadow worker (arch-3). Beat routes sync_people /
+  # project_commitments / classify_commitments to the `architecture` queue so a long
+  # shadow run never delays live tasks; nothing else consumes that queue. Always on
+  # (ARCHITECTURE_SHADOW_ENABLED defaults to true); idle when the flag is off.
+  # --pool=solo: one process (~120 MB) instead of prefork's parent+child (~240 MB) on
+  # the 2 GB box. Solo ignores Celery time limits: a stuck DB call (Gemini calls carry
+  # their own timeout) stalls this queue until the container restarts, visible as
+  # `architecture_shadow_done` going quiet. Drop --pool=solo once the droplet is resized.
+  celery-architecture-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: togi-celery-architecture-worker
+    command: >
+      sh -c "celery -A app.jobs.celery_app worker --loglevel=info
+      -Q architecture --pool=solo
+      -n architecture@%h"
+    env_file:
+      - .env.prod
+    environment:
+      - ENVIRONMENT=production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      # Heartbeat file, see celery-worker.
+      test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/celery-heartbeat 2>/dev/null || echo 0) )) -lt 120"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # Celery Beat (Periodic Task Scheduler)
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: togi-celery-beat
+    command: celery -A app.jobs.celery_app beat --loglevel=info --schedule=/app/celery-beat-data/celerybeat-schedule
+    env_file:
+      - .env.prod
+    environment:
+      - ENVIRONMENT=production
+    volumes:
+      - celery_beat_data:/app/celery-beat-data
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    healthcheck:
+      disable: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: togi-postgres
+    env_file:
+      - .env.prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-togi}
+      POSTGRES_USER: ${POSTGRES_USER:-togi}
+    # SEC-2: password-only auth (postgres/pg_hba.conf, no trust) and SCRAM hashes. NEVER set
+    # POSTGRES_HOST_AUTH_METHOD (ignored on the existing volume) and NEVER recreate the volume
+    # to apply auth changes: that deletes the database. Edit the file in place + pg_reload_conf().
+    # SEC-13: audit trail (connections, DDL) and no zombie transactions. The role-level
+    # statement_timeout for togi_app is set by scripts/db_roles.sql.
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - log_statement=ddl
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-togi}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+  # Redis (Cache and Message Broker)
+  redis:
+    image: redis:7-alpine
+    container_name: togi-redis
+    # REDIS_PASSWORD comes from .env.prod via env_file (compose does not read
+    # .env.prod for ${} interpolation, hence the $$ and the shell). The :? guard
+    # refuses to start unauthenticated if the password is missing/empty.
+    env_file:
+      - .env.prod
+    command:
+      - sh
+      - -c
+      - >-
+        : "$${REDIS_PASSWORD:?REDIS_PASSWORD must be set in .env.prod}" &&
+        exec redis-server --requirepass "$$REDIS_PASSWORD"
+        --maxmemory 100mb --maxmemory-policy allkeys-lru --appendonly yes
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    healthcheck:
+      # REDISCLI_AUTH keeps the password off the process list.
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - togi-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  celery_beat_data:
+    driver: local
+  feedback_uploads:
+    driver: local
+
+networks:
+  togi-network:
+    driver: bridge

@@ -1,0 +1,60 @@
+name: Chrome Extension CI
+
+on:
+  push:
+    branches: [main, develop, dev]
+    paths:
+      - 'chrome-extension/**'
+      - 'src/components/v4/tokens.ts'  # imported by chrome-extension/src/sidebar/ui/tokens.ts
+      - '.github/workflows/extension-ci.yml'
+  pull_request:
+    paths:
+      - 'chrome-extension/**'
+      - 'src/components/v4/tokens.ts'
+
+jobs:
+  lint-and-build:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chrome-extension
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: chrome-extension/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # SEC-12: blocking on high/critical in production dependencies. Dev-only advisories
+      # (build tooling) are reported by `npm audit` but do not ship.
+      - name: Dependency audit (npm audit, blocking)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # TODO flip to blocking: 18 pre-existing eslint errors (react-hooks rules,
+      # no-explicit-any) remain — no-unused-vars is already at zero.
+      - name: Run linting (non-blocking until pre-existing errors fixed)
+        run: npm run lint || true
+
+      - name: Run knip dead-code check
+        run: npx knip
+
+      - name: Build extension
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-build
+          path: chrome-extension/dist/
+          retention-days: 7

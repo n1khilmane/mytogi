@@ -1,0 +1,60 @@
+name: Chrome Extension Publish
+
+# Tag `ext-v<version>` (must equal manifest.json version) → build store bundle →
+# upload dist.zip to the Chrome Web Store as a draft. Publish from the dashboard
+# after review. Secrets: CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET,
+# CWS_REFRESH_TOKEN (see chrome-extension/README.md).
+
+on:
+  push:
+    tags: ['ext-v*']
+  # Manual runs skip the tag==version assert below and upload whatever ref is
+  # selected as a draft; CWS rejects it unless the version is higher than the store's.
+  workflow_dispatch:
+
+# The upload needs no repo write; keep GITHUB_TOKEN read-only.
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Build & upload to CWS
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chrome-extension
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: chrome-extension/package-lock.json
+
+      - run: npm ci
+
+      - name: Assert tag == manifest version
+        if: startsWith(github.ref, 'refs/tags/ext-v')
+        run: |
+          TAG="${GITHUB_REF_NAME#ext-v}"
+          VER="$(node -p "require('./manifest.json').version")"
+          [ "$TAG" = "$VER" ] || { echo "tag $TAG != manifest $VER"; exit 1; }
+
+      - name: Build store bundle
+        run: npm run build
+
+      - name: Upload to Chrome Web Store (draft, no auto-publish)
+        # Exact pin: this step runs with CWS_REFRESH_TOKEN in its env, so never resolve a floating range at run time.
+        run: npx --yes chrome-webstore-upload-cli@3.5.0 upload --source dist.zip
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-store-zip
+          path: chrome-extension/dist.zip
+          retention-days: 30

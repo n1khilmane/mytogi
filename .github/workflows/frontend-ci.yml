@@ -1,0 +1,156 @@
+name: Frontend CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - develop
+      - dev
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+
+env:
+  NODE_VERSION: '18'
+  # Baked into the bundle by Vite. Origins, not paths: src/lib/api.ts already prefixes /api/.
+  VITE_API_URL: https://app.togi.example
+  VITE_SOCKET_URL: https://app.togi.example
+  VITE_AGENT_URL: https://app.togi.example
+
+jobs:
+  lint-and-build:
+    name: Lint, Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # SEC-12: blocking on high/critical in production dependencies. Dev-only advisories
+      # (build tooling) are reported by `npm audit` but do not ship.
+      - name: Dependency audit (npm audit, blocking)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run linting
+        run: npm run lint || true
+
+      - name: Run knip dead-code check
+        run: npx knip
+
+      # Bare `tsc --noEmit` is a NO-OP with this solution-style root tsconfig
+      # ("files": [] + references) — it must target tsconfig.app.json explicitly.
+      - name: Type check
+        run: npx tsc -p tsconfig.app.json --noEmit
+
+      - name: Build application
+        run: npm run build
+
+      - name: Check bundle size
+        run: |
+          BUNDLE_SIZE=$(du -sb dist | cut -f1)
+          BUNDLE_SIZE_MB=$((BUNDLE_SIZE / 1024 / 1024))
+          echo "Bundle size: ${BUNDLE_SIZE_MB}MB"
+
+          # Warn if bundle size exceeds 1.5MB (threshold from plan)
+          if [ $BUNDLE_SIZE_MB -gt 1 ]; then
+            echo "⚠️ Warning: Bundle size (${BUNDLE_SIZE_MB}MB) exceeds 1MB threshold"
+          else
+            echo "✅ Bundle size is within acceptable limits"
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build
+          path: dist/
+          retention-days: 7
+
+      - name: Build summary
+        run: |
+          echo "## Frontend Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Build completed successfully" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Build Output" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          ls -lh dist/ >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+  # Ship dist/ to the droplet. nginx bind-mounts /opt/togi/togi/dist (docker-compose.prod.yml),
+  # so the new build is live as soon as rsync finishes. Secrets: DROPLET_HOST, DEPLOY_SSH_KEY,
+  # DEPLOY_USER (default `deploy`; its key is forced to `rrsync -wo /opt/togi/togi/dist`, see
+  # scripts/host/). A new secret name, so the root key in DROPLET_SSH_KEY keeps working for the
+  # old workflow on dev until this one merges. rrsync roots every path at dist/, hence `:/`.
+  deploy:
+    name: Deploy dist to droplet
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: dist/
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.DROPLET_HOST }}" >> ~/.ssh/known_hosts
+
+      # --delay-updates stages every file then renames at the end: no half-written dist.
+      - name: rsync dist to droplet
+        run: |
+          rsync -az --delete --delay-updates -e "ssh -i ~/.ssh/id_ed25519" \
+            dist/ "${{ secrets.DEPLOY_USER || 'deploy' }}@${{ secrets.DROPLET_HOST }}:/"
+
+  # Optional: Run Lighthouse CI for performance metrics
+  lighthouse:
+    name: Lighthouse Performance Check
+    runs-on: ubuntu-latest
+    needs: lint-and-build
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: dist/
+
+      - name: Run Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          configPath: './.lighthouserc.json'
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+        continue-on-error: true
