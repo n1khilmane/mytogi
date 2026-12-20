@@ -1,0 +1,4 @@
+# Dev-only tooling — NOT installed in the prod image (Dockerfile only installs requirements.txt).
+ruff==0.16.2
+vulture==2.16
+deptry==0.25.1

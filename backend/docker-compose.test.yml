@@ -1,0 +1,24 @@
+# Ephemeral Postgres for the backend test suite (pytest DB fixtures).
+# Port 15433: native Windows PostgreSQL services commonly own 5432/5433.
+# Data lives on tmpfs — every `up` starts clean, `down` discards everything.
+#
+#   docker compose -f docker-compose.test.yml up -d
+#   pytest tests/
+#   docker compose -f docker-compose.test.yml down
+services:
+  postgres-test:
+    image: postgres:14-alpine
+    container_name: togi-postgres-test
+    environment:
+      POSTGRES_DB: togi_test
+      POSTGRES_USER: togi
+      POSTGRES_PASSWORD: test_password
+    ports:
+      - "15433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U togi -d togi_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

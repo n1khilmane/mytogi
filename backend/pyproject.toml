@@ -1,0 +1,28 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 127
+exclude = ["alembic/versions", ".venv", "__pycache__"]
+
+[tool.ruff.lint]
+# E4/E7/E9 + F mirror (and strictly supersede) the flake8 E9,F63,F7,F82 gate in CI;
+# I = import ordering. UP/B/SIM deliberately excluded: this is a behavior-preserving
+# cleanup, not a modernization pass.
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/env.py" = ["F401", "F403"]
+"tests/test_imports.py" = ["F401"]
+"tests/conftest.py" = ["E402"]  # env vars MUST be pinned before any app.* import
+".vulture_whitelist.py" = ["F821", "E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests", "scripts"]
+
+[tool.deptry]
+extend_exclude = ["alembic", "tests/fixtures", ".venv", ".vulture_whitelist.py"]
+
+[tool.deptry.per_rule_ignores]
+# psycopg2: SQLAlchemy driver (never imported directly); uvicorn: CLI-invoked;
+# python-multipart: implicit FastAPI form parsing; alembic: CLI + env.py (excluded);
+# python-dotenv: pydantic-settings env_file loader; pytest/pytest-asyncio: test CLI.
+DEP002 = ["psycopg2-binary", "uvicorn", "python-multipart", "alembic", "python-dotenv", "pytest", "pytest-asyncio"]
