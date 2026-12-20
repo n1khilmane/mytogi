@@ -1,0 +1,17 @@
+[Unit]
+Description=Togi encrypted Postgres backup to DigitalOcean Spaces
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# @REPO@ is replaced by scripts/install-backup-timer.sh
+WorkingDirectory=@REPO@
+ExecStart=/usr/bin/env bash @REPO@/scripts/backup.sh
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+# Non-zero exit marks the unit failed (visible in `systemctl --failed`); backup.sh also alerts.

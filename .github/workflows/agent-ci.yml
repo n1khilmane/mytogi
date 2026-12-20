@@ -1,0 +1,63 @@
+name: Agent CI
+
+# togi-agent tests, including the SEC-4 two-user isolation test (tests/test_two_user_isolation.py),
+# which skips without TEST_DATABASE_URL. The Postgres service below makes it run, so tenant
+# scoping is enforced on every PR that touches the agent.
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - 'togi-agent/**'
+      - '.github/workflows/agent-ci.yml'
+  pull_request:
+    paths:
+      - 'togi-agent/**'
+      - '.github/workflows/agent-ci.yml'
+
+jobs:
+  test:
+    name: Agent Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_DB: togi_test
+          POSTGRES_USER: togi
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: togi-agent/requirements.txt
+
+      - name: Install dependencies
+        working-directory: togi-agent
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        working-directory: togi-agent
+        env:
+          DATABASE_URL: postgresql://togi:test_password@localhost:5432/togi_test
+          TEST_DATABASE_URL: postgresql://togi:test_password@localhost:5432/togi_test
+          JWT_SECRET: test_secret_12345678
+        # -rs lists skips: the isolation test must show as passed, not skipped.
+        run: pytest tests -q -rs

@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Togi Postgres backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=10min
+# Run once at boot if a run was missed while the box was down.
+Persistent=true
+Unit=togi-backup.service
+
+[Install]
+WantedBy=timers.target

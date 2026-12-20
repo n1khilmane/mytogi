@@ -1,0 +1,7 @@
+// /etc/apt/apt.conf.d/52togi-unattended-upgrades  (SEC-7)
+// Kernel fixes need a reboot. Reboot at 08:00 server time (UTC on DO droplets =
+// 04:00 US Eastern, 01:00 Pacific). Docker restarts every container (restart:
+// unless-stopped); expect ~1-2 min of downtime. Change the time to suit.
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "08:00";

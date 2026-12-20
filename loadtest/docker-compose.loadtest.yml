@@ -1,0 +1,37 @@
+# Local load-test overlay. Use with the root compose file and a dedicated
+# project name so containers, volumes and ports never collide with a normal
+# local dev stack:
+#
+#   docker compose -p togi-loadtest -f docker-compose.yml -f loadtest/docker-compose.loadtest.yml \
+#     up -d postgres redis api
+#
+# Only postgres + redis + api are started: no beat, no worker, no agent — the
+# scan pipeline (the only Gmail/Gemini path) cannot run at all. Belt and
+# braces: MOCK_GEMINI=true and an invalid API key on top.
+services:
+  postgres:
+    container_name: togi-lt-postgres
+    ports:
+      - "15432:5432"
+
+  redis:
+    container_name: togi-lt-redis
+    ports:
+      - "16379:6379"
+
+  api:
+    container_name: togi-lt-api
+    ports:
+      - "13001:3001"
+    environment:
+      MOCK_GEMINI: "true"
+      GEMINI_API_KEY: "loadtest-invalid"
+      GOOGLE_CLIENT_ID: "loadtest-placeholder"
+      GOOGLE_CLIENT_SECRET: "loadtest-placeholder"
+      # dummy Fernet key, load test only
+      TOKEN_ENCRYPTION_KEY: "bG9hZHRlc3Qta2V5LW5vdC1hLXNlY3JldC0zMmJ5dGU="
+      GOOGLE_REDIRECT_URI: "http://localhost:13001/api/auth/google/callback"
+      # Mirror the dev droplet's limiter so the load test exercises it.
+      RATE_LIMIT_PER_USER: "true"
+      RATE_LIMIT_STORAGE_URL: "redis://redis:6379/1"
+      RATE_LIMIT_DEFAULT: "300/minute"
