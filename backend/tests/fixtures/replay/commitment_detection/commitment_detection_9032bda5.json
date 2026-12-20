@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_9032bda5",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "46e1fd23d3e9c7fb",
+    "threadId": "46e1fd23d3e9c7fb",
+    "subject": "Invitation: Alex <> Sam @ Mon Jul 20, 2026 1:30pm - 2pm (EDT) (Alex Rivera)",
+    "from": "Sam Okafor <sam.okafor@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Alex <> Sam\r\nMonday Jul 20, 2026 ⋅ 1:30pm – 2pm\r\nEastern Time - New York\r\n\r\nJoin with Google Meet\r\nhttps://meet.example/abc-defg-hij\r\n\r\nOrganizer\r\nSam Okafor\r\nsam.okafor@lumen-instruments.example\r\n\r\nGuests\r\nSam Okafor - organizer\r\nAlex Rivera\r\n\r\nView all guest info\r\n\r\nReply for alex.rivera@lumen-instruments.example\r\n\r\nInvitation from Google Calendar\r\nYou are receiving this email because you are an attendee on the event."
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"meeting_prep\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Attend meeting with Sam Okafor\",\n      \"description\": \"Attend meeting with Sam Okafor on Monday, July 20\",\n      \"estimated_minutes\": 30,\n      \"source_text\": \"Invitation: Alex <> Sam @ Mon Jul 20, 2026 1:30pm - 2pm (EDT) (Alex Rivera)\",\n      \"counterparty_name\": \"Sam Okafor\",\n      \"counterparty_email_or_domain\": \"sam.okafor@lumen-instruments.example\",\n      \"context_label\": \"__internal__\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": \"2026-07-20T13:30:00-04:00\",\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"high\",\n        \"temporal\": \"high\",\n        \"composite\": \"high\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": false
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 0,
+    "commitment_count": 0
+  },
+  "description": "Kill rule 1m (Sep 2026): Google-Calendar machine mail ('Invitation:' / RSVP / update) is killed before detection; the meetings pipeline covers the event."
+}

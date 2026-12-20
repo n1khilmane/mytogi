@@ -1,0 +1,48 @@
+{
+  "scenario_id": "commitment_detection_648d926c",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "replay648d926c-3",
+    "threadId": "replay648d926c-3",
+    "subject": "Flight to Denver (XA 2531)",
+    "from": "Attendees:",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Flight XA 2531 Boston -> Denver, departs 08:15, arrives 10:55. Booking ref ABC123. Seat 14C. Check-in opens 24h before departure. Baggage: 1 x 23kg. Operated by Example Air.                                                            "
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": []\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 0,
+    "commitment_count": 0
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_c14aa9c3",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "c60647a4a39162e3",
+    "threadId": "c60647a4a39162e3",
+    "subject": "your desk at the Denver office :)",
+    "from": "Hana Sato <hana.sato@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Hi Alex,\r\n\r\nwe're finalising the seating plan for the Denver office. Could you tell me by next week whether you want a fixed desk or a hot desk?\r\n\r\nThanks!\r\nHana"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"response\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Tell Hana desk preference for Denver office\",\n      \"description\": \"Reply to Hana Sato with fixed vs hot desk preference\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"Could you tell me by next week whether you want a fixed desk or a hot desk?\",\n      \"counterparty_name\": \"Hana Sato\",\n      \"counterparty_email_or_domain\": \"hana.sato@lumen-instruments.example\",\n      \"context_label\": \"__internal__\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 1
+  }
+}

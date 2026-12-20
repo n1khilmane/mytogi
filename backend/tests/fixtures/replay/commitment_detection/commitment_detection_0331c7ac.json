@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_0331c7ac",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "74fe301a859ed78a",
+    "threadId": "74fe301a859ed78a",
+    "subject": "Note-taker business setup",
+    "from": "\"Sofia Costa\" <sofia.costa@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Hi Alex,\r\n\r\nfor the note-taker business plan could you: create the workspace, invite the sales team, and reply with the admin email you want on the invoice?\r\n\r\nThanks, Sofia"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"standard\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Create note-taker workspace\",\n      \"description\": \"Create the business workspace for the note-taker tool\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"create the workspace\",\n      \"counterparty_name\": \"Sofia Costa\",\n      \"counterparty_email_or_domain\": \"sofia.costa@lumen-instruments.example\",\n      \"context_label\": \"Note-taker setup\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    },\n    {\n      \"type\": \"standard\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Invite sales team to note-taker\",\n      \"description\": \"Invite the sales team to the note-taker workspace\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"invite the sales team\",\n      \"counterparty_name\": \"Sofia Costa\",\n      \"counterparty_email_or_domain\": \"sofia.costa@lumen-instruments.example\",\n      \"context_label\": \"Note-taker setup\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    },\n    {\n      \"type\": \"response\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Reply with invoice admin email\",\n      \"description\": \"Tell Sofia Costa which admin email goes on the invoice\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"reply with the admin email you want on the invoice\",\n      \"counterparty_name\": \"Sofia Costa\",\n      \"counterparty_email_or_domain\": \"sofia.costa@lumen-instruments.example\",\n      \"context_label\": \"Note-taker setup\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 3
+  }
+}

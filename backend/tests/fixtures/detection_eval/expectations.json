@@ -1,0 +1,25 @@
+{
+ "_comment": "Ticket numbers + labels only. No email text. Semantics: see scripts/detection_eval.py docstring.",
+ "cases": [
+  {"ticket": 472, "category": "ownership", "expect": {"user_owns": false}},
+  {"ticket": 474, "category": "detected", "expect": {"detected": true}},
+  {"ticket": 476, "category": "ownership", "expect": {"user_owns": false}},
+  {"ticket": 495, "category": "ownership", "expect": {"user_owns": true}, "note": "first message only; real bug (no reassignment after the other person replied) is not testable with a single-message fixture"},
+  {"ticket": 500, "category": "detected", "expect": {"detected": true}},
+  {"ticket": 502, "category": "detected", "expect": {"detected": true}},
+  {"ticket": 504, "category": "edit", "expect": {"fields": ["dueDate", "estimate"]}},
+  {"ticket": 506, "category": "ownership", "expect": {"user_owns": false, "project_not_person": true}},
+  {"ticket": 507, "category": "detected", "expect": {"detected": true}},
+  {"ticket": 508, "category": "ownership", "expect": {"user_owns": false}},
+  {"ticket": 510, "category": "title_actor", "expect": {"expected_actor": null}, "skip": "wording-only edit"},
+  {"ticket": 515, "category": "title_actor", "expect": {"expected_actor": null}},
+  {"ticket": 517, "category": "title_actor", "expect": {"expected_actor": null}},
+  {"ticket": 522, "category": "detected", "expect": {"detected": true, "classes": ["counterparty_commitment"]}, "mode": "counterparty"},
+  {"ticket": 524, "category": "dedup", "expect": {"detected": false}},
+  {"ticket": 549, "category": "detected", "expect": {"detected": true}},
+  {"ticket": 552, "category": "ownership", "expect": {"user_owns": false}},
+  {"ticket": 554, "category": "title_actor", "expect": {"expected_actor": null}},
+  {"ticket": 558, "category": "detected", "expect": {"detected": false, "classes": ["counterparty_commitment"]}, "mode": "counterparty"},
+  {"ticket": 582, "category": "detected", "expect": {"detected": false}}
+ ]
+}

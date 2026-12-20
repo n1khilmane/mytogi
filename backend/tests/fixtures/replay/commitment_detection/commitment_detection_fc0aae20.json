@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_fc0aae20",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "sam.okafor@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "sam.okafor@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "3c1987c8c1a7e880",
+    "threadId": "3c1987c8c1a7e880",
+    "subject": "Conference abstract",
+    "from": "Tom Becker <tom@corvid-optics.example>",
+    "to": "sam.okafor@lumen-instruments.example",
+    "body": "Hi Sam,\r\n\r\nattached is the draft abstract for the photonics conference. Can your team review the application section and send comments back?\r\n\r\nCheers,\r\nTom\r\n\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text\r\nabstract text"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "corvid-optics.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"response\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Review conference abstract application section\",\n      \"description\": \"Send Tom Becker comments on the abstract's application section\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"Can your team review the application section and send comments back?\",\n      \"counterparty_name\": \"Tom Becker\",\n      \"counterparty_email_or_domain\": \"tom@corvid-optics.example\",\n      \"context_label\": \"Conference abstract\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [\n        \"group_context\"\n      ],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 1
+  }
+}

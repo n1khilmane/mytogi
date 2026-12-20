@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_6958df01",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "sam.okafor@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "sam.okafor@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "a62e5bcc23ad2c03",
+    "threadId": "a62e5bcc23ad2c03",
+    "subject": "Re: CRM seat offboarding process",
+    "from": "Alex Rivera <alex.rivera@lumen-instruments.example>",
+    "to": "sam.okafor@lumen-instruments.example",
+    "body": "Sam, I'll send Marco the list of seats to deactivate today.\r\n\r\n> On Tue, Marco Bianchi wrote:\r\n> Can someone send me the seat list?\r\n"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"response\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Send Marco the CRM seat list\",\n      \"description\": \"Send Marco Bianchi the list of CRM seats to deactivate\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"I'll send Marco the list of seats to deactivate today\",\n      \"counterparty_name\": \"Marco Bianchi\",\n      \"counterparty_email_or_domain\": \"marco.bianchi@lumen-instruments.example\",\n      \"context_label\": \"__internal__\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": null,\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"medium\",\n        \"temporal\": \"medium\",\n        \"composite\": \"medium\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 1
+  }
+}

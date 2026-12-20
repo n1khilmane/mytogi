@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_9089c194",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "ba787a32c9b686ff",
+    "threadId": "ba787a32c9b686ff",
+    "subject": "pricing one-pager v2 ready for review",
+    "from": "Priya Nair <priya.nair@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "can I get your feedback on v2 by Friday?\r\nwe agreed to have it final by the end of the month, wanted to give you more time but I've been underwater\r\nhttps://docs.example/one-pager-v2"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"response\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Review pricing one-pager v2\",\n      \"description\": \"Give Priya Nair feedback on the pricing one-pager v2 by end of month\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"can I get your feedback on v2 by Friday?\",\n      \"counterparty_name\": \"Priya Nair\",\n      \"counterparty_email_or_domain\": \"priya.nair@lumen-instruments.example\",\n      \"context_label\": \"__internal__\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": \"2026-07-31\",\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"high\",\n        \"temporal\": \"high\",\n        \"composite\": \"high\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 1
+  }
+}

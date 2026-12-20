@@ -1,0 +1,159 @@
+{
+  "description": "Labeled eval for the Outbound Delegation detection pass (detect_outbound_delegation=True). Each case is the user's OWN sent message. should_emit=true means the pass should create at least one counterparty 'waiting on others' record (medium+ actor AND action); false means it should emit nothing (the message is the user's own commitment, an ack/FYI, or already-done). Run with: python tests/run_outbound_delegation_eval.py  (needs GEMINI_API_KEY).",
+  "user_name": "Alex Rivera",
+  "cases": [
+    {
+      "id": "loop_in_internal_team",
+      "from": "alex@acme.com",
+      "to": "sales-marketing@acme.com, christof@vendor.com",
+      "subject": "Re: PS 8/2 Specification",
+      "body": "Thanks for putting this together and sharing it. Looping in Sales & Marketing to expedite the process. @Sales & Marketing - If your work touches PS 8/2, please review the latest update from Christof (attached). If you have any questions, please feel free to contact Christof directly.",
+      "should_emit": true,
+      "note": "delegation: S&M to review PS 8/2"
+    },
+    {
+      "id": "ask_recipient_redlines",
+      "from": "alex@acme.com",
+      "to": "dana@vendor.com",
+      "subject": "MSA redlines",
+      "body": "Hi Dana, could you send over the redlines on the MSA by Friday? We'd like to countersign early next week.",
+      "should_emit": true,
+      "note": "request: Dana to send redlines"
+    },
+    {
+      "id": "delegate_security_team",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Security questionnaire",
+      "body": "Good news — I've asked our security team to complete the questionnaire. They'll return it to you by end of week.",
+      "should_emit": true,
+      "note": "delegation: security team to complete questionnaire"
+    },
+    {
+      "id": "third_party_will_send",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Pricing",
+      "body": "Thanks for the patience. Christof will share the revised pricing with you next week once Finance signs off.",
+      "should_emit": true,
+      "note": "third party (Christof) owes revised pricing"
+    },
+    {
+      "id": "ask_legal_review",
+      "from": "alex@acme.com",
+      "to": "legal@acme.com",
+      "subject": "DPA review",
+      "body": "@Legal — please review the attached DPA and get back to me with any changes before our Thursday call.",
+      "should_emit": true,
+      "note": "request: Legal to review DPA"
+    },
+    {
+      "id": "own_commitment_send_quote",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Quote",
+      "body": "Great chatting today. I'll send over the formal quote by Friday and follow up early next week.",
+      "should_emit": false,
+      "note": "user's OWN commitment, not a WOO"
+    },
+    {
+      "id": "ack_thanks",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Updated deck",
+      "body": "Thanks for sharing this — the deck looks great. Really appreciate the quick turnaround!",
+      "should_emit": false,
+      "note": "pure acknowledgement, nothing owed"
+    },
+    {
+      "id": "already_done",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Spec review",
+      "body": "I've reviewed the spec end to end and it all looks good on our side. Nothing further needed from us.",
+      "should_emit": false,
+      "note": "user already did it, nothing pending"
+    },
+    {
+      "id": "delivering_attachment",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Report",
+      "body": "Attached is the final report you asked for. Thanks again!",
+      "should_emit": false,
+      "note": "user delivering their own work, no party owes anything"
+    },
+    {
+      "id": "scheduling_self",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Next steps",
+      "body": "Sounds good. I'll put 30 minutes on our calendars for Thursday and send the invite shortly.",
+      "should_emit": false,
+      "note": "user's own scheduling action, not a WOO"
+    },
+    {
+      "id": "outbound_question_timeline",
+      "from": "alex@acme.com",
+      "to": "jordan@acme.com, sam@acme.com",
+      "subject": "Next Steps from Yesterday's Meeting - Commercial Info Requirements",
+      "body": "Per yesterday's meeting to align on Commercial's info needs, attached is an overview of key takeaways and next steps. Best next step would be to solidify an action plan and an estimated timeline. What's a reasonable timeline for clarifying the action plan and estimated timelines?",
+      "should_emit": true,
+      "note": "the reported miss: open question asking recipients for a specific timeline the user now awaits"
+    },
+    {
+      "id": "outbound_question_when_deliver",
+      "from": "alex@acme.com",
+      "to": "dana@vendor.com",
+      "subject": "Re: Integration spec",
+      "body": "Thanks for the update. When can you have the integration spec ready for us to review?",
+      "should_emit": true,
+      "note": "specific 'when' question — recipient owes a date/answer"
+    },
+    {
+      "id": "outbound_question_which_decision",
+      "from": "alex@acme.com",
+      "to": "legal@acme.com",
+      "subject": "Vendor choice",
+      "body": "Before I brief the team — which vendor did we land on for the DPA review, and what's the expected turnaround?",
+      "should_emit": true,
+      "note": "specific decision/info question the user is waiting on"
+    },
+    {
+      "id": "courtesy_thoughts_not_woo",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Draft plan",
+      "body": "Attached is the draft plan. Let me know your thoughts whenever you get a chance — no rush at all.",
+      "should_emit": false,
+      "note": "vague optional-opinion invite, not a specific ask — must NOT emit"
+    },
+    {
+      "id": "courtesy_any_questions_not_woo",
+      "from": "alex@acme.com",
+      "to": "buyer@vendor.com",
+      "subject": "Re: Onboarding docs",
+      "body": "Here are the onboarding docs we discussed. If you have any questions, feel free to reach out.",
+      "should_emit": false,
+      "note": "courtesy closing, no specific answer owed — must NOT emit"
+    },
+    {
+      "id": "conditional_proposal_not_woo",
+      "from": "alex@acme.com",
+      "to": "mara@acme.com",
+      "subject": "Re: Content collaboration",
+      "body": "Great context, thanks. If everything checks out on your side, I think the best next step would be for us both to brainstorm possible content ideas and set a date/time to meet and align.",
+      "should_emit": false,
+      "note": "real prod case (v2.6): hedged conditional proposal — nobody asked, nobody committed; must NOT emit a WOO on the colleague"
+    },
+    {
+      "id": "suggested_third_party_not_woo",
+      "from": "alex@acme.com",
+      "to": "dana@acme.com, mara@acme.com",
+      "subject": "Re: Joint booth",
+      "body": "For the joint booth, unless I'm missing important context, wouldn't the best approach be for either of you to contact Dan? My understanding is that decision would be within his scope.",
+      "should_emit": false,
+      "note": "real prod case (v2.6): third party merely SUGGESTED as a contact — Dan was never asked; must NOT emit a WOO naming Dan (a WOO on the recipients would also be wrong here: it is a suggestion, not an obligation)"
+    }
+  ]
+}

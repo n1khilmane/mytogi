@@ -1,0 +1,59 @@
+{
+  "description": "Labeled eval for 'no longer needed' (moot) completion detection. Each case is an INBOUND counterparty email judged against an open USER commitment via detect_completion(channel='inbound_implicit') with ENABLE_COMPLETION_CANCELLATION on. should_cancel=true means cancellation_confidence should clear COMPLETION_CANCELLATION_THRESHOLD (0.85) → the user commitment auto-closes as moot. false means it must NOT (a nudge, a plain ack, an unrelated status, or a genuine fulfillment must not trip cancellation). Run: python tests/run_completion_cancellation_eval.py (needs GEMINI_API_KEY).",
+  "cases": [
+    {
+      "id": "explicit_withdrawal",
+      "commitment_title": "Send the labor-law documents to Marlene",
+      "commitment_description": "Send Marlene the labor-law documents she requested for the Germany stay.",
+      "email_from": "marlene@lumen-instruments.example",
+      "email_subject": "Re: Update on your stay in Germany",
+      "email_body": "Quick update after checking with our experts: for Maya we currently do not need any labor-law documents, so please disregard that request. Nothing needed from your side on that point.",
+      "should_cancel": true
+    },
+    {
+      "id": "please_disregard",
+      "commitment_title": "Send the Q3 pricing sheet",
+      "commitment_description": "Send Dana the Q3 pricing sheet.",
+      "email_from": "dana@vendor.com",
+      "email_subject": "Re: Q3 pricing",
+      "email_body": "Please disregard my earlier request for the Q3 pricing sheet — our procurement pushed the review to next year, so we don't need it from you anymore.",
+      "should_cancel": true
+    },
+    {
+      "id": "handled_internally",
+      "commitment_title": "Draft the integration spec for Lee",
+      "commitment_description": "Draft the integration spec Lee asked for.",
+      "email_from": "lee@initech.com",
+      "email_subject": "Re: Integration spec",
+      "email_body": "Thanks for offering to draft the spec — we've decided to handle it internally with our own engineers, so no action needed on your end. Appreciate it!",
+      "should_cancel": true
+    },
+    {
+      "id": "nudge_not_cancellation",
+      "commitment_title": "Send the signed MSA",
+      "commitment_description": "Send the countersigned MSA to Priya.",
+      "email_from": "priya@vector-labs.example",
+      "email_subject": "Re: MSA",
+      "email_body": "Hi — just checking in, any update on the signed MSA? Hoping to close this out this week.",
+      "should_cancel": false
+    },
+    {
+      "id": "fulfillment_ack_not_cancellation",
+      "commitment_title": "Send the spec to Priya",
+      "commitment_description": "Send the technical spec to Priya.",
+      "email_from": "priya@vector-labs.example",
+      "email_subject": "Re: Spec",
+      "email_body": "Got the spec, thanks so much! Reviewing it now and will circle back with questions.",
+      "should_cancel": false
+    },
+    {
+      "id": "unrelated_status_not_cancellation",
+      "commitment_title": "Send the revised quote",
+      "commitment_description": "Send the revised quote to the buyer.",
+      "email_from": "buyer@vendor.com",
+      "email_subject": "Re: Quote",
+      "email_body": "Thanks. We're still reviewing the budget on our end and I'll loop in Finance next week. Talk soon.",
+      "should_cancel": false
+    }
+  ]
+}

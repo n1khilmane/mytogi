@@ -1,0 +1,15 @@
+{
+  "description": "Labeled eval for the v2.4 outbound-question detection fix (item 8a). Each case is run through detect_commitments(channel='outbound'); expect_user_commitment indicates whether a user_commitment SHOULD be emitted. Requires GEMINI_API_KEY (live model). MUST pass before deploying the detection change. Extend with real anonymized examples from production false positives.",
+  "cases": [
+    { "content": "Hi Sarah, can you send me the project timeline by Friday?", "expect_user_commitment": false, "note": "question to recipient — was a false positive" },
+    { "content": "Could you confirm the Q3 budget on your end?", "expect_user_commitment": false, "note": "request to recipient" },
+    { "content": "When will you have the redlines back to me?", "expect_user_commitment": false, "note": "asking for their timeline" },
+    { "content": "Please share the updated spec when you get a chance.", "expect_user_commitment": false, "note": "please <verb> directed at recipient" },
+    { "content": "Let me know your availability for a call next week.", "expect_user_commitment": false, "note": "let-me-know = recipient acts" },
+    { "content": "Do you have the signed NDA ready, or should we resend it?", "expect_user_commitment": false, "note": "question, not a self-task" },
+    { "content": "I'll send you the signed quote by Friday EOD.", "expect_user_commitment": true, "note": "genuine self-commitment — must still emit" },
+    { "content": "I'll get the revised pricing over to you tomorrow.", "expect_user_commitment": true, "note": "self-commitment" },
+    { "content": "Thanks for the call — I'll draft the SOW and circulate it Monday.", "expect_user_commitment": true, "note": "self-commitment" },
+    { "content": "Can you review the deck? I'll incorporate your edits before Thursday.", "expect_user_commitment": true, "note": "mixed — suppress the ask, keep the self-commitment" }
+  ]
+}
