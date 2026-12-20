@@ -1,0 +1,45 @@
+# Web Framework
+# fastapi/starlette bumped from 0.104.1/0.27 to allow anyio>=4.8, which the
+# google-genai SDK requires (for gemini-2.5 thinking_budget control).
+fastapi==0.162.0
+starlette==1.10.0  # fastapi allows older; pinned for the 2026 starlette advisories (pip-audit)
+uvicorn[standard]==0.30.6
+python-socketio==5.16.2
+requests==2.33.0  # direct import in routes/integrations + hubspot_contacts (was transitive-only)
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9
+pydantic[email]==2.13.4
+
+
+# Authentication
+PyJWT==2.15.1
+cryptography==50.0.2  # app/crypto.py (Fernet); previously came in via python-jose[cryptography]
+bcrypt==5.0.0  # used directly in app/auth.py (passlib dropped)
+python-multipart==0.0.33
+
+# Background Jobs
+celery==5.5.3
+redis==5.2.1
+
+# Google APIs
+google-api-python-client==2.108.0
+google-auth>=2.25.2,<3
+google-auth-oauthlib>=1.1.0,<2
+google-genai>=2.0,<3
+
+# Utilities
+python-dotenv==1.2.2
+pydantic==2.13.4
+pydantic-settings==2.5.2
+structlog==23.2.0
+tiktoken==0.5.2  # Token counting for snapshot budget
+
+# Security
+slowapi==0.1.9
+
+# Testing
+pytest==9.0.3
+pytest-asyncio==1.3.0
