@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="showcase/index.html"><b>Home page</b></a> &nbsp;&nbsp;
-  <a href="showcase/demo/index.html">Play the demo</a> &nbsp;&nbsp;
-  <a href="showcase/architecture/index.html">Architecture</a> &nbsp;&nbsp;
-  <a href="showcase/case-study/index.html">Case study</a> &nbsp;&nbsp;
+  <a href="https://nikhilmane.com/mytogi/"><b>Home page</b></a> &nbsp;&nbsp;
+  <a href="https://nikhilmane.com/mytogi/demo/">Play the demo</a> &nbsp;&nbsp;
+  <a href="https://nikhilmane.com/mytogi/architecture/">Architecture</a> &nbsp;&nbsp;
+  <a href="https://nikhilmane.com/mytogi/case-study/">Case study</a> &nbsp;&nbsp;
   <a href="showcase/media/demo.mp4">Video (MP4)</a>
 </p>
 
 <p align="center">
-  <a href="showcase/demo/index.html">
+  <a href="https://nikhilmane.com/mytogi/demo/">
     <img src="showcase/media/demo.gif" width="100%" alt="Demo: an email arrives, Togi finds two promises, they appear in the Gmail sidebar and the dashboard, and Togi closes them when the replies go out">
   </a>
 </p>
@@ -35,20 +35,20 @@ Togi read your Gmail and Calendar, found every **promise you made** and every on
 
 ## Follow one email
 
-Each picture links to that step of the interactive demo (open it locally to play).
+Each picture links to that step of the interactive demo.
 
 <table>
   <tr>
-    <td width="50%"><a href="showcase/demo/index.html#step-1"><img src="showcase/media/step-1.png" alt="Step 1: an email from Dana hides two promises"></a></td>
-    <td width="50%"><a href="showcase/demo/index.html#step-4"><img src="showcase/media/step-4.png" alt="Step 4: cards appear in the Gmail sidebar"></a></td>
+    <td width="50%"><a href="https://nikhilmane.com/mytogi/demo/#step-1"><img src="showcase/media/step-1.png" alt="Step 1: an email from Dana hides two promises"></a></td>
+    <td width="50%"><a href="https://nikhilmane.com/mytogi/demo/#step-4"><img src="showcase/media/step-4.png" alt="Step 4: cards appear in the Gmail sidebar"></a></td>
   </tr>
   <tr>
     <td><b>1. An email arrives.</b> Dana asks for a pricing sheet by Friday and promises legal sign-off by Wednesday.</td>
     <td><b>2. Togi finds both promises.</b> Rules drop the noise, Gemini reads the rest, and cards appear next to the thread.</td>
   </tr>
   <tr>
-    <td><a href="showcase/demo/index.html#step-6"><img src="showcase/media/step-6.png" alt="Step 6: the same commitment on the dashboard"></a></td>
-    <td><a href="showcase/demo/index.html#step-9"><img src="showcase/media/step-9.png" alt="Step 9: both promises closed"></a></td>
+    <td><a href="https://nikhilmane.com/mytogi/demo/#step-6"><img src="showcase/media/step-6.png" alt="Step 6: the same commitment on the dashboard"></a></td>
+    <td><a href="https://nikhilmane.com/mytogi/demo/#step-9"><img src="showcase/media/step-9.png" alt="Step 9: both promises closed"></a></td>
   </tr>
   <tr>
     <td><b>3. One click to accept.</b> It lands on the dashboard, ranked against every other open deal, synced live.</td>
@@ -74,7 +74,7 @@ Two pilot users, April to November 2026, on their real work inboxes. Aggregates 
 
 ![System overview](showcase/media/diagrams/01-system-overview.svg)
 
-Everything ran on one DigitalOcean droplet behind nginx: a FastAPI API, Celery workers that scanned inboxes on a schedule, Postgres, Redis and Gemini 2.5 Flash. The [architecture page](showcase/architecture/index.html) walks through the infrastructure, the detection pipeline, the commitment lifecycle and how we shipped prompt changes safely.
+Everything ran on one DigitalOcean droplet behind nginx: a FastAPI API, Celery workers that scanned inboxes on a schedule, Postgres, Redis and Gemini 2.5 Flash. The [architecture page](https://nikhilmane.com/mytogi/architecture/) walks through the infrastructure, the detection pipeline, the commitment lifecycle and how we shipped prompt changes safely.
 
 `Python 3.11` `FastAPI` `SQLAlchemy 2` `Alembic` `Celery` `PostgreSQL 14` `Redis 7` `Socket.IO` `Gemini 2.5 Flash` `LangGraph` `React 18` `TypeScript` `Vite` `TanStack Query` `Tailwind` `shadcn/ui` `Chrome MV3` `InboxSDK` `Docker Compose` `nginx` `DigitalOcean` `GitHub Actions` `Locust` `pytest`
 
