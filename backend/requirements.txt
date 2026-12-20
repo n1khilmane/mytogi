@@ -33,7 +33,7 @@ google-genai>=2.0,<3
 # Utilities
 python-dotenv==1.2.2
 pydantic==2.13.4
-pydantic-settings==2.5.2
+pydantic-settings==2.16.4
 structlog==23.2.0
 tiktoken==0.5.2  # Token counting for snapshot budget
 
