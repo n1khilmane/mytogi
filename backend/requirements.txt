@@ -18,7 +18,7 @@ pydantic[email]==2.13.4
 PyJWT==2.15.1
 cryptography==50.0.2  # app/crypto.py (Fernet); previously came in via python-jose[cryptography]
 bcrypt==5.0.0  # used directly in app/auth.py (passlib dropped)
-python-multipart==0.0.33
+python-multipart==0.0.36
 
 # Background Jobs
 celery==5.5.3
