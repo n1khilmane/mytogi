@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Postgres Query Heat by Caller",
+    "quality_profile": "showcase",
+    "viewBox": [
+      700,
+      760
+    ],
+    "views": [
+      {
+        "id": "client-reads",
+        "label": "Client-driven reads",
+        "focus": [
+          "ext",
+          "dash",
+          "sidebar",
+          "cpdash",
+          "users",
+          "commitments"
+        ],
+        "note": "Every request repeats SELECT users; thread opens and the badge poll dominate read volume."
+      },
+      {
+        "id": "job-writes",
+        "label": "Job-driven load",
+        "focus": [
+          "beat",
+          "scan",
+          "emailsproc",
+          "commitments",
+          "invocations"
+        ],
+        "note": "Dedup point lookups are the largest single query source; invocation rows grow one per LLM call forever."
+      },
+      {
+        "id": "n-plus-one",
+        "label": "N+1 hotspots",
+        "focus": [
+          "cpdash",
+          "scan",
+          "commitments",
+          "emailsproc"
+        ],
+        "note": "Loops issuing one query per row: counterparty_dashboard.py:257-261, gmail.py:190-195, tasks.py:1030-1077, :1136-1151."
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "Callers"
+    },
+    {
+      "label": "Endpoints and jobs"
+    },
+    {
+      "label": "Tables"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Extension",
+      "sublabel": "Gmail sidebar",
+      "stage": 0,
+      "row": 0,
+      "tag": "100 installs"
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "Vercel",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "beat",
+      "type": "messagebus",
+      "label": "Celery Beat",
+      "sublabel": "12 schedules",
+      "stage": 0,
+      "row": 4
+    },
+    {
+      "id": "sidebar",
+      "type": "backend",
+      "label": "Sidebar GETs",
+      "sublabel": "5 per open + poll",
+      "stage": 1,
+      "row": 0,
+      "tag": "~30 q/open"
+    },
+    {
+      "id": "cpdash",
+      "type": "backend",
+      "label": "cp-dashboard",
+      "sublabel": "per-card loop",
+      "stage": 1,
+      "row": 2,
+      "tag": "1 + 3C q"
+    },
+    {
+      "id": "scan",
+      "type": "backend",
+      "label": "scan_emails",
+      "sublabel": "30s, all users",
+      "stage": 1,
+      "row": 4,
+      "tag": "serial"
+    },
+    {
+      "id": "users",
+      "type": "security",
+      "label": "users",
+      "sublabel": "auth lookup",
+      "stage": 2,
+      "row": 0,
+      "tag": "1 per request"
+    },
+    {
+      "id": "commitments",
+      "type": "database",
+      "label": "commitments",
+      "sublabel": "tasks, events",
+      "stage": 2,
+      "row": 2,
+      "tag": "hot"
+    },
+    {
+      "id": "emailsproc",
+      "type": "database",
+      "label": "emails_processed",
+      "sublabel": "dedup table",
+      "stage": 2,
+      "row": 3,
+      "tag": "N+1 reads"
+    },
+    {
+      "id": "invocations",
+      "type": "database",
+      "label": "model_invocations",
+      "sublabel": "prompt+response",
+      "stage": 2,
+      "row": 4,
+      "tag": "unbounded"
+    }
+  ],
+  "flows": [
+    {
+      "id": "ext-open",
+      "from": "ext",
+      "to": "sidebar",
+      "label": "5 GETs/open, 1/min",
+      "classification": "250 req/min",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        207,
+        124
+      ]
+    },
+    {
+      "id": "dash-cp",
+      "from": "dash",
+      "to": "cpdash",
+      "label": "every mount",
+      "classification": "no limit",
+      "variant": "dashed",
+      "route": "straight",
+      "labelAt": [
+        207,
+        352
+      ]
+    },
+    {
+      "id": "beat-scan",
+      "from": "beat",
+      "to": "scan",
+      "label": "30s tick",
+      "classification": "1 worker slot",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        207,
+        580
+      ]
+    },
+    {
+      "id": "side-users",
+      "from": "sidebar",
+      "to": "users",
+      "label": "SELECT users",
+      "classification": "uncached",
+      "variant": "security",
+      "route": "straight",
+      "labelAt": [
+        422,
+        124
+      ]
+    },
+    {
+      "id": "side-commit",
+      "from": "sidebar",
+      "to": "commitments",
+      "label": "~25 reads/open",
+      "classification": "4,500 q/min",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          315,
+          300
+        ],
+        [
+          530,
+          300
+        ]
+      ],
+      "labelAt": [
+        422,
+        288
+      ]
+    },
+    {
+      "id": "cp-commit",
+      "from": "cpdash",
+      "to": "commitments",
+      "label": "1 + 3 per card",
+      "classification": "N+1",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        422,
+        352
+      ]
+    },
+    {
+      "id": "scan-dedup",
+      "from": "scan",
+      "to": "emailsproc",
+      "label": "100 lookups/user",
+      "classification": "10k q/tick",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          430,
+          613
+        ],
+        [
+          430,
+          499
+        ]
+      ],
+      "labelAt": [
+        430,
+        556
+      ]
+    },
+    {
+      "id": "scan-commit",
+      "from": "scan",
+      "to": "commitments",
+      "label": "15-25 writes/email",
+      "classification": "140k q/day",
+      "variant": "default",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "via": [
+        [
+          315,
+          440
+        ],
+        [
+          530,
+          440
+        ]
+      ],
+      "labelAt": [
+        422,
+        428
+      ]
+    },
+    {
+      "id": "scan-inv",
+      "from": "scan",
+      "to": "invocations",
+      "label": "1 row per LLM call",
+      "classification": "20-40k/day",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          315,
+          662
+        ],
+        [
+          530,
+          662
+        ]
+      ],
+      "labelAt": [
+        422,
+        674
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "N+1 sites to batch",
+      "items": [
+        "counterparty_dashboard.py:166 + :129-135 inside loop at :257-261 (Account, FollowupDraft, auto-draft pref)",
+        "gmail.py:190-195 and :719-723, meetings.py:165-170 (per-message existence check)",
+        "tasks.py:1030-1043 reorder, :1073-1077 reorder-agenda, :1136-1151 nest; split_merge.py:126-128, :436-440"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Patterns already in repo to copy",
+      "items": [
+        "tasks.py:270-345 GET /api/tasks: batch-hydrate with .in_() dicts",
+        "gmail.py:178-235 contextual-commitments: 6 batched queries, zero loops",
+        "feedback.py:271-284 and commitments/meta.py:112-117"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Growth without retention",
+      "items": [
+        "model_invocations: full prompt + response per LLM call, never pruned",
+        "llm_description_cache: sweep_expired exists (llm_cache.py:84-92) but is not scheduled",
+        "emails_processed, commitment_event_log, execution_telemetry grow unbounded (rollout 03 decision: measure first)"
+      ]
+    }
+  ]
+}

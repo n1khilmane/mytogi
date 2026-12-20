@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "A commitment's life: confidence decides who acts",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      650
+    ],
+    "views": [
+      {
+        "id": "happy-path",
+        "label": "The happy path",
+        "focus": [
+          "detected",
+          "gate",
+          "suggested",
+          "accepted",
+          "completed"
+        ],
+        "note": "Detected, gated, suggested in Gmail, accepted, closed from an email with undo."
+      },
+      {
+        "id": "checkpoints",
+        "label": "User checkpoints",
+        "focus": [
+          "suggested",
+          "dismissed",
+          "accepted",
+          "confirm",
+          "completed"
+        ],
+        "note": "Dismiss and confirm: every user decision is also an eval label."
+      },
+      {
+        "id": "gated",
+        "label": "Gated, not deleted",
+        "focus": [
+          "gate",
+          "hidden"
+        ],
+        "note": "Cards the user doesn't own are hidden with suppressedByGate and can be restored."
+      }
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Lifecycle"
+    },
+    {
+      "id": "ask",
+      "label": "User checkpoints"
+    },
+    {
+      "id": "terminal",
+      "label": "Hidden"
+    }
+  ],
+  "states": [
+    {
+      "id": "detected",
+      "type": "start",
+      "label": "Detected",
+      "sublabel": "Gemini, 3 gates",
+      "lane": "main",
+      "col": 0,
+      "step": "01",
+      "tag": "L2"
+    },
+    {
+      "id": "gate",
+      "type": "decision",
+      "label": "Ownership gates",
+      "sublabel": "yours? waiting?",
+      "lane": "main",
+      "col": 1,
+      "step": "02",
+      "tag": "A · B · C"
+    },
+    {
+      "id": "suggested",
+      "type": "active",
+      "label": "Suggested",
+      "sublabel": "card in Gmail",
+      "lane": "main",
+      "col": 2,
+      "step": "03",
+      "tag": "sidebar"
+    },
+    {
+      "id": "accepted",
+      "type": "active",
+      "label": "Accepted",
+      "sublabel": "on your list",
+      "lane": "main",
+      "col": 3,
+      "step": "04",
+      "tag": "pending"
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "from your email",
+      "lane": "main",
+      "col": 4,
+      "step": "05",
+      "tag": "≥ 0.85"
+    },
+    {
+      "id": "dismissed",
+      "type": "failure",
+      "label": "Dismissed",
+      "sublabel": "reason = label",
+      "lane": "ask",
+      "col": 0,
+      "tag": "feedback"
+    },
+    {
+      "id": "confirm",
+      "type": "waiting",
+      "label": "Confirm prompt",
+      "sublabel": "medium match",
+      "lane": "ask",
+      "col": 1,
+      "tag": "0.65 to 0.85"
+    },
+    {
+      "id": "hidden",
+      "type": "failure",
+      "label": "Hidden by gate",
+      "sublabel": "restorable",
+      "lane": "terminal",
+      "col": 0,
+      "tag": "not deleted"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "suggested",
+      "to": "dismissed",
+      "label": "dismiss",
+      "labelAt": [
+        402,
+        202
+      ]
+    },
+    {
+      "from": "accepted",
+      "to": "confirm",
+      "label": "unsure",
+      "labelAt": [
+        556,
+        202
+      ]
+    },
+    {
+      "from": "confirm",
+      "to": "completed",
+      "label": "yes",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gate",
+      "to": "hidden",
+      "label": "not yours",
+      "variant": "dashed",
+      "labelAt": [
+        325,
+        350
+      ]
+    }
+  ]
+}

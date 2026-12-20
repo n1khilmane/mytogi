@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Togi Target System for 100 Users",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "quick-wins",
+        "label": "Phase 1-2: quick wins",
+        "focus": [
+          "api",
+          "pg",
+          "beat",
+          "redis",
+          "worker"
+        ],
+        "note": "Batch N+1 queries, shared Redis client, per-user limiter in Redis, per-user scan tasks on a scan queue with concurrency 4."
+      },
+      {
+        "id": "read-cache",
+        "label": "Phase 3: cache + realtime",
+        "focus": [
+          "ext",
+          "api",
+          "redis",
+          "pg"
+        ],
+        "note": "Redis read-through for hot GETs (30-60s TTL, invalidated by mutations and scans), user cache, Socket.IO Redis manager."
+      },
+      {
+        "id": "infra",
+        "label": "Phase 4: infra",
+        "focus": [
+          "pg",
+          "gmail",
+          "gemini",
+          "worker2"
+        ],
+        "note": "pgbouncer or managed Postgres, droplet 4GB/2vCPU, Gemini concurrency cap with 429 backoff, Gmail push instead of 30s polling."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Chrome Extension",
+      "sublabel": "thread cache, 1 GET",
+      "pos": [
+        40,
+        110
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "poll only when Gmail open"
+    },
+    {
+      "id": "dash",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "React on Vercel CDN",
+      "pos": [
+        40,
+        280
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "security",
+      "label": "nginx",
+      "sublabel": "TLS, per-IP 30r/s",
+      "pos": [
+        300,
+        180
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "xN, threadpool DB",
+      "pos": [
+        570,
+        180
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "per-user limiter"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL 14",
+      "sublabel": "pgbouncer, pool 5+5",
+      "pos": [
+        880,
+        330
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "managed or 4GB"
+    },
+    {
+      "id": "gmail",
+      "type": "external",
+      "label": "Gmail / Calendar API",
+      "sublabel": "poll now, push later",
+      "pos": [
+        1170,
+        180
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "beat",
+      "type": "backend",
+      "label": "Celery Beat",
+      "sublabel": "1 task per user",
+      "pos": [
+        300,
+        480
+      ],
+      "size": [
+        150,
+        64
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "cache, limit, pubsub",
+      "pos": [
+        570,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "shared client"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Scan workers",
+      "sublabel": "-Q scan, concurrency 4",
+      "pos": [
+        880,
+        480
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "per-user lock"
+    },
+    {
+      "id": "worker2",
+      "type": "backend",
+      "label": "Maintenance worker",
+      "sublabel": "-Q maintenance",
+      "pos": [
+        570,
+        620
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "gemini",
+      "type": "external",
+      "label": "Gemini 2.5 Flash",
+      "sublabel": "semaphore + 429 backoff",
+      "pos": [
+        880,
+        620
+      ],
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "DigitalOcean: droplet 4GB / 2 vCPU + managed Postgres",
+      "wraps": [
+        "nginx",
+        "api",
+        "pg",
+        "beat",
+        "redis",
+        "worker",
+        "worker2"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "ext-nginx",
+      "from": "ext",
+      "to": "nginx",
+      "label": "1 GET per open, 1 poll/min",
+      "variant": "emphasis",
+      "labelAt": [
+        245,
+        96
+      ]
+    },
+    {
+      "id": "dash-nginx",
+      "from": "dash",
+      "to": "nginx",
+      "label": "REST + Socket.IO"
+    },
+    {
+      "id": "nginx-api",
+      "from": "nginx",
+      "to": "api",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-redis",
+      "from": "api",
+      "to": "redis",
+      "label": "user cache, read-through, limiter",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        555,
+        400
+      ]
+    },
+    {
+      "id": "api-pg",
+      "from": "api",
+      "to": "pg",
+      "label": "cache miss, batched queries",
+      "fromSide": "right",
+      "toSide": "left",
+      "via": [
+        [
+          800,
+          212
+        ],
+        [
+          800,
+          362
+        ]
+      ],
+      "labelAt": [
+        800,
+        290
+      ]
+    },
+    {
+      "id": "api-gmail",
+      "from": "api",
+      "to": "gmail",
+      "label": "thread fetch, drafts",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [
+        [
+          655,
+          140
+        ],
+        [
+          1250,
+          140
+        ]
+      ],
+      "labelAt": [
+        950,
+        128
+      ]
+    },
+    {
+      "id": "beat-redis",
+      "from": "beat",
+      "to": "redis",
+      "label": "scan_user x100"
+    },
+    {
+      "id": "redis-worker",
+      "from": "redis",
+      "to": "worker",
+      "label": "4 users in parallel",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redis-worker2",
+      "from": "redis",
+      "to": "worker2",
+      "label": "hourly / daily sweeps",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        755,
+        585
+      ]
+    },
+    {
+      "id": "worker-pg",
+      "from": "worker",
+      "to": "pg",
+      "label": "1 dedup IN query, batched writes",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "labelDx": 110
+    },
+    {
+      "id": "worker-gmail",
+      "from": "worker",
+      "to": "gmail",
+      "label": "scan, then push",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "worker-gemini",
+      "from": "worker",
+      "to": "gemini",
+      "label": "capped concurrency",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        1030,
+        585
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Phase 1-2: code, flag-gated",
+      "items": [
+        "Batch listed N+1; shared Redis client; limiter in Redis per user",
+        "Beat fans out scan_user(id); -Q scan -c 4 and -Q maintenance",
+        "Dedup via one IN query; per-user lock; cache get_current_user"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Phase 3: cache + realtime",
+      "items": [
+        "Redis read-through for the 5 hot sidebar GETs, 30-60s TTL",
+        "Invalidate on mutations and after each user scan",
+        "Socket.IO AsyncRedisManager across API processes"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Phase 4: infra",
+      "items": [
+        "Pool 5+5 per process, pgbouncer or managed Postgres",
+        "Gemini semaphore + 429 backoff in /health; retention job",
+        "Gmail watch + Pub/Sub replaces 30s/15s polling"
+      ]
+    }
+  ]
+}

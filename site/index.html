@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Togi: every promise you make, kept</title>
+<meta name="description" content="Togi reads your email and meetings, turns every commitment into a ranked task, and hands the busywork to an AI agent, so nothing slips between deals.">
+<meta property="og:title" content="Togi: every promise you make, kept">
+<meta property="og:description" content="Togi reads your email and meetings, turns every commitment into a ranked task, and hands the busywork to an AI agent, so nothing slips between deals.">
+<meta property="og:url" content="https://togi.example/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://togi.example/">
+<link rel="icon" type="image/png" href="togi-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: warm beige page. The hero is the product itself: a live Togi dashboard driven by a guided cursor
+   (detect → accept → plan → Kit drafts → nudge). Below, sections rise in as you scroll, each showing one real piece of the app. */
+:root{
+  color-scheme:light;
+  --bg:#F3EEE4; --bg-2:#EAE3D5; --paper:#FBF8F2; --line:rgba(29,26,22,.09);
+  --ink:#1D1A16; --ink-2:#5B544A; --ink-3:#7A7266;
+  --violet:#7C5CFF; --violet-ink:#5A3FD6; --violet-soft:#ECE6FF;
+  --m:clamp(16px,3.4vw,48px);
+  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* app tokens: chrome-extension/src/sidebar/ui/tokens.ts */
+  --a-text:#111827; --a-text2:#576175; --a-muted:#6b7280; --a-border:#e5e7eb; --a-hover:#f9fafb;
+  --a-violet:#7C5CFF; --a-violetDash:#c4b5fd; --a-violetSoft:#f3f0ff; --a-violetText:#6b4fd8;
+  --a-red:#dc2626; --a-amber:#f59e0b; --a-amberText:#b45309; --a-green:#16a34a; --a-greenFill:#f6fdf8; --a-greenBorder:#bbf7d0;
+  --app:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --t-surf:#fff;--t-nav:rgba(243,238,228,.82);--t-l18:rgba(29,26,22,.18);--t-l14:rgba(29,26,22,.14);--t-l08:rgba(17,24,39,.08);--t-gsh:rgba(60,64,67,.15);--t-ksh:rgba(30,20,60,.35);--t-sh2:rgba(70,50,20,.2);--t-sh35:rgba(70,50,20,.35);--t-sh4:rgba(70,50,20,.4);--t-sh45:rgba(70,50,20,.45);--t-f9fafb:#f9fafb;--t-f3f4f6:#f3f4f6;--t-f6f8fc:#f6f8fc;--t-f1f3f4:#f1f3f4;--t-f2f6fc:#f2f6fc;--t-fdfcff:#fdfcff;--t-faf9ff:#faf9ff;--t-fcfbff:#fcfbff;--t-e8f0fe:#e8f0fe;--t-dee1e6:#dee1e6;--t-c2e7ff:#c2e7ff;--t-d3e3fd:#d3e3fd;--t-fffbeb:#fffbeb;--t-fef2f2:#fef2f2;--t-ede9fe:#ede9fe;--t-d9cffd:#d9cffd;--t-c4b5fd:#c4b5fd;--t-1f1f1f:#1f1f1f;--t-3c4043:#3c4043;--t-1f2937:#1f2937;--t-3b4456:#3b4456;--t-5f6368:#5f6368;--t-7a6bc4:#7a6bc4;--t-374151:#374151;--t-111827:#111827;--t-e5e7eb:#e5e7eb;--t-d1d5db:#d1d5db;--t-dadce0:#dadce0;--t-e8eaed:#e8eaed;--t-d6cfc2:#d6cfc2;--t-9c9385:#9C9385;--t-b9a6ff:#B9A6FF;--t-cfc8bc:#CFC8BC;--btn-bg:var(--ink);--btn-fg:var(--paper);--btn-hover:#000;--mark-bg:var(--ink);--mark-fg:var(--bg);--cta-bg:var(--ink);--cta-fg:var(--paper);--cta-btn-bg:var(--paper);--cta-btn-fg:var(--ink);--bar-mute:#d1d5db;--bar-mute2:#b6bbc7;--veil-max:.84;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#070B16; --bg-2:#0D1424; --paper:#0F1729; --line:rgba(200,214,255,.10);
+  --ink:#EEF1F8; --ink-2:#B4BCCE; --ink-3:#8B95AA;
+  --violet:#8B6DFF; --violet-ink:#B09BFF; --violet-soft:rgba(139,109,255,.16);
+  --a-text:#E6EAF2; --a-text2:#A7B0C2; --a-muted:#8590A5; --a-border:#1E2840; --a-hover:#141D33;
+  --a-violet:#7C5CFF; --a-violetDash:#5E4CC0; --a-violetSoft:rgba(124,92,255,.17); --a-violetText:#B9A8FF;
+  --a-red:#F25C5C; --a-amberText:#F5B547; --a-green:#22B35E; --a-greenFill:rgba(34,179,94,.13); --a-greenBorder:#1F5C3A;
+  --t-surf:#0F1729;--t-nav:rgba(7,11,22,.72);--t-l18:rgba(220,228,255,.22);--t-l14:rgba(220,228,255,.16);--t-l08:rgba(200,214,255,.10);--t-gsh:rgba(0,0,0,.4);--t-ksh:rgba(0,0,0,.6);--t-sh2:rgba(0,0,0,0.36);--t-sh35:rgba(0,0,0,0.63);--t-sh4:rgba(0,0,0,0.72);--t-sh45:rgba(0,0,0,0.80);--t-f9fafb:#0A1120;--t-f3f4f6:#162038;--t-f6f8fc:#0A1120;--t-f1f3f4:#162038;--t-f2f6fc:#152039;--t-fdfcff:rgba(124,92,255,.06);--t-faf9ff:rgba(124,92,255,.08);--t-fcfbff:rgba(124,92,255,.07);--t-e8f0fe:#1A2A52;--t-dee1e6:#0A0F1D;--t-c2e7ff:#1E3A66;--t-d3e3fd:#1B3156;--t-fffbeb:rgba(245,158,11,.14);--t-fef2f2:rgba(242,92,92,.14);--t-ede9fe:rgba(124,92,255,.22);--t-d9cffd:#3E3380;--t-c4b5fd:rgba(164,139,255,.55);--t-1f1f1f:#E6EAF2;--t-3c4043:#C3CADA;--t-1f2937:#D9DEE9;--t-3b4456:#B8C0D1;--t-5f6368:#8E98AD;--t-7a6bc4:#A497F0;--t-374151:#C3CADA;--t-111827:#18223A;--t-e5e7eb:#1E2840;--t-d1d5db:#33405E;--t-dadce0:#2A3654;--t-e8eaed:#1A2338;--t-d6cfc2:#2A3550;--t-9c9385:#5B6680;--t-b9a6ff:#CFC2FF;--t-cfc8bc:#C9CEE0;--btn-bg:#fff;--btn-fg:#0A1020;--btn-hover:#E6E9F5;--mark-bg:#7C5CFF;--mark-fg:#fff;--cta-bg:#0F1729;--cta-fg:#fff;--cta-btn-bg:#fff;--cta-btn-fg:#0A1020;--bar-mute:#3A4767;--bar-mute2:#56627F;--veil-max:.8;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:8px}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:var(--t-nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:box-shadow .3s}
+.nav.sh{box-shadow:0 1px 0 var(--line)}
+.nav-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:36px;padding:14px var(--m)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.03em}
+.mark{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--mark-bg);color:var(--mark-fg)}
+.mark svg{width:17px;height:17px}
+.nav ul{display:flex;gap:28px;list-style:none;font-size:15px;color:var(--ink-2)}
+.nav ul a:hover{color:var(--ink)}
+.nav .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:12px;background:var(--btn-bg);color:var(--btn-fg);font-weight:600;font-size:15.5px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.btn:hover{background:var(--btn-hover);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn.sm{height:38px;padding:0 16px;font-size:14px;border-radius:10px}
+.btn.lt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--t-l18)}
+.btn.lt:hover{background:var(--paper)}
+.btn.vi{background:var(--violet);color:#fff}.btn.vi:hover{background:var(--violet-ink)}
+.link{font-size:15px;color:var(--ink-2)}.link:hover{color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{max-width:1280px;margin:0 auto;padding:clamp(48px,8vh,92px) var(--m) 0;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;color:var(--ink-2)}
+.pill i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+h1{margin:22px auto 0;font-size:clamp(44px,6.4vw,92px);font-weight:600;letter-spacing:-.05em;line-height:.98;max-width:14ch}
+h1 span{color:var(--violet)}
+.lead{margin:24px auto 0;max-width:600px;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:var(--ink-2)}
+.ctas{margin-top:30px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.fine{margin-top:16px;font-size:13.5px;color:var(--ink-3)}
+
+/* stage + steps */
+.stagewrap{margin:clamp(40px,7vh,72px) auto 0;max-width:1280px;padding:0 var(--m);perspective:2000px}
+.stage{position:relative;border-radius:18px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px var(--t-sh35),0 12px 30px -16px var(--t-sh2);overflow:hidden;transform-origin:50% 0;will-change:transform}
+.chrome{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:var(--bg-2)}
+.chrome i{width:11px;height:11px;border-radius:50%;background:var(--t-l14)}
+.chrome .url{margin:0 auto;height:24px;padding:0 14px;border-radius:7px;background:var(--paper);display:flex;align-items:center;font-size:12px;color:var(--ink-3);min-width:240px;justify-content:center}
+.fit{position:relative;width:100%;overflow:hidden}
+.fit-in{position:absolute;left:0;top:0;width:1200px;height:720px;transform-origin:0 0}
+.steps{margin:22px auto 0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.steps button{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;font-size:14px;color:var(--ink-3);transition:background .3s,color .3s}
+.steps button b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg-2);font-size:11px;font-weight:600;color:var(--ink-2);transition:background .3s,color .3s}
+.steps button.on{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.steps button.on b{background:var(--violet);color:#fff}
+.caption{margin-top:10px;min-height:24px;font-size:15px;color:var(--ink-2)}
+
+/* ---------- the app (1200x720, real Togi layout) ---------- */
+.app{position:absolute;inset:0;display:grid;grid-template-columns:200px minmax(0,1fr) 330px;font-family:var(--app);color:var(--a-text);font-size:12.5px;background:var(--t-surf)}
+.side{background:var(--t-f9fafb);border-right:1px solid var(--a-border);padding:16px 12px}
+.side .wm{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;margin:0 6px 18px}
+.side .wm svg{width:18px;height:18px}
+.side a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:6px;color:var(--a-text2);font-size:12.5px}
+.side a.on{background:var(--a-violetSoft);color:var(--a-violetText);font-weight:600}
+.side a .ct{margin-left:auto;font-size:10.5px;font-weight:600;background:var(--a-violet);color:#fff;border-radius:999px;padding:0 6px;line-height:16px;transition:transform .3s}
+.side a .ct.bump{transform:scale(1.25)}
+.side small{display:block;margin:16px 9px 6px;font-size:10.5px;color:var(--a-muted);font-weight:600}
+.side svg.ic{width:14px;height:14px;flex:none}
+.main{position:relative;padding:14px 18px;min-width:0;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px}
+.search{flex:1;height:32px;border-radius:8px;background:var(--t-f3f4f6);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--a-muted);font-size:12px}
+.av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#4560ed;color:#fff;font-size:10.5px;font-weight:600}
+.h5{margin-top:14px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.seg{display:flex;background:var(--t-f3f4f6);border-radius:7px;padding:2px;font-size:11px;font-weight:500}
+.seg span{padding:4px 10px;border-radius:5px;color:var(--a-muted)}.seg span.on{background:var(--t-surf);color:var(--a-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0 14px;border:1px solid var(--a-border);border-radius:8px}
+.kpis div{padding:9px 12px;font-size:11px;color:var(--a-muted)}
+.kpis div+div{border-left:1px solid var(--a-border)}
+.kpis b{display:block;color:var(--a-text);font-size:13px;margin-bottom:1px;font-variant-numeric:tabular-nums}
+.kpis b.v{color:var(--a-violet)}
+.lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--a-muted);font-weight:600;margin-bottom:7px}
+.rows{display:grid;gap:6px}
+.row{position:relative;display:grid;grid-template-columns:16px minmax(0,1fr) 54px 22px 58px;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--a-border);border-radius:8px;background:var(--t-surf);transition:transform .55s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s,opacity .4s,border-color .3s}
+.row::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--bar,transparent);transition:background .4s}
+.row.hov{background:var(--a-hover)}
+.row.sel{box-shadow:0 0 0 2px rgba(124,92,255,.35);border-color:transparent}
+.row .ck{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--t-d1d5db);display:grid;place-items:center;transition:all .3s}
+.row .ck.done{background:var(--a-green);border-color:var(--a-green)}
+.row .ck.done::after{content:"";width:6px;height:3px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translate(1px,-1px)}
+.row b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row b small{font-weight:500;color:var(--a-muted);font-size:11px;margin-left:6px}
+.row .d{display:block;font-size:11px;color:var(--t-7a6bc4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{font-weight:600;color:var(--a-text2);text-align:right;font-variant-numeric:tabular-nums}
+.row .src{width:16px;height:16px;color:#9ca3af}
+.row .du{font-size:11px;color:var(--a-muted);text-align:right;white-space:nowrap}.row .du.r{color:var(--a-red);font-weight:600}
+.row.sugg{border:1px dashed var(--a-violetDash);background:var(--t-fdfcff)}
+.row .act{display:none;gap:6px}
+.row.sugg .act{display:flex}
+.row.sugg .v,.row.sugg .du,.row.sugg .src{display:none}
+.row.sugg{grid-template-columns:16px minmax(0,1fr) auto}
+.chip{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--a-border);color:var(--a-text2);background:var(--t-surf);transition:background .2s,transform .15s}
+.chip.p{background:var(--a-violet);border-color:var(--a-violet);color:#fff}
+.chip.press{transform:scale(.92)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--a-violetSoft);color:var(--a-violetText);margin-right:6px;vertical-align:1px}
+.tag.w{background:var(--t-fffbeb);color:var(--a-amberText)}
+.tag.k{background:var(--a-violet);color:#fff}
+.tag.g{background:var(--a-greenFill);color:var(--a-green)}
+.ondeck{margin-top:14px}
+
+/* detail panel */
+.det{border-left:1px solid var(--a-border);padding:16px;position:relative;overflow:hidden}
+.det .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--a-muted);font-size:12px;padding:30px;transition:opacity .3s}
+.det .body{opacity:0;transform:translateX(16px);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.det.open .body{opacity:1;transform:none}.det.open .empty{opacity:0}
+.det h6{font-size:14px;font-weight:700;line-height:1.3}
+.deal{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:11px}
+.deal span{padding:2px 8px;border-radius:5px;background:var(--t-f3f4f6);color:var(--a-text2);font-weight:500}
+.why{margin-top:12px;padding:10px;border-radius:8px;background:var(--t-faf9ff);border:1px solid var(--t-ede9fe);font-size:11.5px;line-height:1.45;color:var(--t-3b4456)}
+.why b{color:var(--a-violetText)}
+.det .sub{margin-top:16px;font-size:12px;color:var(--a-muted);font-weight:600;display:flex;justify-content:space-between}
+.plan{margin-top:8px;display:grid;gap:7px}
+.task{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:8px;border:1px solid var(--a-border);font-size:11.5px;line-height:1.4;color:var(--t-3b4456);transition:border-color .3s,background .3s}
+.task i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--t-d1d5db);margin-top:1px;transition:all .3s;display:grid;place-items:center}
+.task i.d{background:var(--a-green);border-color:var(--a-green)}
+.task i.d::after{content:"";width:6px;height:3px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translate(1px,-1px)}
+.task i.k{border-color:var(--a-violet);background:var(--a-violetSoft)}
+.task small{display:block;color:var(--a-muted);font-size:10.5px}
+.task.tk{border-color:var(--t-d9cffd);background:var(--t-fcfbff)}
+.task.new{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+
+/* toast + kit window */
+.toast{position:absolute;right:16px;top:14px;width:300px;padding:12px 14px;border-radius:10px;background:var(--t-111827);color:#fff;font-size:12px;line-height:1.4;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);display:grid;grid-template-columns:28px 1fr;gap:10px;opacity:0;transform:translateY(-10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:6;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast .ti{width:28px;height:28px;border-radius:7px;background:var(--a-violet);display:grid;place-items:center}
+.toast .ti svg{width:16px;height:16px}
+.toast b{display:block;font-weight:600}
+.toast span{color:#c7cbd6}
+.toast .ta{margin-top:7px;display:flex;gap:6px}
+.toast .ta em{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:5px;background:#ffffff;color:#0b1220;transition:transform .15s}
+.toast .ta em.g{background:transparent;color:#c7cbd6;box-shadow:inset 0 0 0 1px var(--t-374151)}
+.kit{position:absolute;left:250px;top:150px;width:430px;border-radius:12px;background:var(--t-surf);box-shadow:0 0 0 1px var(--t-l08),0 30px 60px -20px var(--t-ksh);font-size:12px;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);z-index:5;pointer-events:none}
+.kit.on{opacity:1;transform:none}
+.kit .kh{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--a-border)}
+.kit .kh b{font-weight:700}
+.kit .kh .kb{width:22px;height:22px;border-radius:6px;background:var(--a-violet);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.kit .kh span{margin-left:auto;font-size:11px;color:var(--a-violetText);display:flex;align-items:center;gap:6px}
+.kit .kh span i{width:6px;height:6px;border-radius:50%;background:var(--a-violet);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.3}}
+.kit .ctx{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0}
+.kit .ctx span{font-size:10.5px;padding:2px 8px;border-radius:5px;background:var(--t-f3f4f6);color:var(--a-text2)}
+.kit .draft{margin:10px 14px 0;padding:10px 12px;border-radius:8px;background:var(--t-f9fafb);min-height:120px;white-space:pre-wrap;line-height:1.5;color:var(--t-1f2937)}
+.kit .draft .car{display:inline-block;width:1.5px;height:13px;background:var(--a-violet);vertical-align:-2px;animation:bl .9s infinite}
+.kit .kf{display:flex;gap:6px;justify-content:flex-end;padding:10px 14px 12px}
+
+/* cursor */
+.cursor{position:absolute;left:0;top:0;width:22px;height:22px;z-index:20;pointer-events:none;transform:translate(600px,400px);will-change:transform}
+.cursor svg{width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.cursor .ripple{position:absolute;left:-14px;top:-14px;width:30px;height:30px;border-radius:50%;background:rgba(124,92,255,.35);transform:scale(0);opacity:0}
+.cursor .ripple.go{animation:rip .5s ease-out}
+@keyframes rip{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.cursor .name{position:absolute;left:18px;top:18px;padding:2px 8px;border-radius:6px;background:var(--violet);color:#fff;font-size:11px;font-weight:600;white-space:nowrap;font-family:var(--sans)}
+
+/* ---------- sections ---------- */
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--m)}
+.sec{padding-top:clamp(120px,16vh,180px)}
+.sec h2{font-size:clamp(36px,4.4vw,64px);font-weight:600;letter-spacing:-.045em;line-height:1;max-width:16ch}
+.sec .sub{margin-top:18px;font-size:clamp(16px,1.3vw,19px);line-height:1.55;color:var(--ink-2);max-width:520px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.panel{border-radius:18px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 30px 70px -40px var(--t-sh35);padding:clamp(18px,2.4vw,28px);position:relative;overflow:hidden}
+.points{margin-top:28px;display:grid;gap:14px;list-style:none}
+.points li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:15.5px;line-height:1.5;color:var(--ink-2)}
+.points li b{color:var(--ink);font-weight:600}
+.points svg{width:20px;height:20px;color:var(--violet);margin-top:2px}
+
+/* logos */
+.logos{padding-top:72px;text-align:center}
+.logos p{font-size:14.5px;color:var(--ink-3)}
+.lrow{margin-top:22px;display:flex;justify-content:center;flex-wrap:wrap;gap:20px 56px}
+.lrow span{font-size:21px;font-weight:700;letter-spacing:-.03em;color:var(--t-9c9385)}
+
+/* gmail mini */
+.gm{border-radius:12px;overflow:hidden;background:var(--t-surf);font-family:var(--app);box-shadow:0 0 0 1px var(--t-l08);display:grid;grid-template-columns:minmax(0,1fr) 270px;min-height:380px}
+.gm .mail{padding:18px 20px;font-size:13px;line-height:1.6;color:var(--t-3c4043)}
+.gm .mail h4{font-size:17px;font-weight:400;color:var(--t-1f1f1f);margin-bottom:12px}
+.gm .mail .fr{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:12px;color:var(--t-5f6368)}
+.gm .mail .fr i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#7b5e57;color:#fff;font-style:normal;font-weight:500}
+.gm .mail .fr b{color:var(--t-1f1f1f);display:block;font-size:13px}
+.gm .mail p{margin-bottom:10px}
+.gm mark{background:transparent;color:inherit;transition:background .6s,box-shadow .6s;border-radius:3px}
+
+.gm .tg{border-left:1px solid var(--a-border);background:var(--t-surf);padding:12px}
+.gm .tg-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--a-text);margin-bottom:10px}
+.gm .tg-h small{font-weight:500;font-size:10.5px;color:var(--a-muted)}
+.cc{position:relative;font-family:var(--app);background:var(--t-surf);border:1px dashed var(--a-violetDash);border-radius:8px;padding:10px 12px 10px 14px;font-size:11.5px;color:var(--a-text)}
+.cc .ti{font-weight:600;font-size:12.5px;margin:6px 0}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11px}
+.cg dt{color:var(--a-muted);font-size:10px}.cg dd{font-weight:500}
+.cg dd.r{color:var(--a-red)}
+.cc .acts{display:flex;gap:6px;margin-top:9px}
+
+/* kit section */
+.kitcard{font-family:var(--app);color:var(--a-text);font-size:12.5px}
+.kitcard .line{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--a-border)}
+.kitcard .line:first-child{border-top:0}
+.kitcard .line i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--t-d1d5db)}
+.kitcard .line i.d{background:var(--a-green);border-color:var(--a-green)}
+.kitcard .line i.k{border-color:var(--a-violet);background:var(--a-violetSoft)}
+.kitcard .line small{display:block;color:var(--a-muted);font-size:11px}
+.bar{height:6px;border-radius:3px;background:var(--t-f3f4f6);overflow:hidden;width:120px}
+.bar b{display:block;height:100%;width:var(--w);background:var(--a-violet);border-radius:3px;transform-origin:left;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .2s}
+.in .bar b{transform:none}
+
+/* waiting-on */
+.woo{font-family:var(--app);font-size:12.5px;color:var(--a-text)}
+.woo .wr{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--a-border)}
+.woo .wr:first-child{border-top:0}
+.woo .pp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:#2b3340;background:#e5e7ec}
+.woo small{display:block;color:var(--a-muted);font-size:11px}
+.woo .age{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+.woo .age.a{background:var(--t-fffbeb);color:var(--a-amberText)}.woo .age.r{background:var(--t-fef2f2);color:var(--a-red)}.woo .age.g{background:var(--a-greenFill);color:var(--a-green)}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.tcell{border-radius:16px;background:var(--paper);box-shadow:0 0 0 1px var(--line);padding:24px}
+.tcell h3{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.tcell p{margin-top:8px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.sw{margin-top:18px;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:13.5px}
+.tg2{width:36px;height:20px;border-radius:999px;background:var(--t-d6cfc2);position:relative}
+.tg2::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--t-surf);transition:transform .3s}
+.tg2.on{background:var(--violet)}.tg2.on::after{transform:translateX(16px)}
+
+/* cta */
+.cta{margin:clamp(120px,16vh,180px) auto 0;max-width:1280px;padding:0 var(--m)}
+.cta-in{border-radius:28px;background:var(--cta-bg);color:var(--cta-fg);box-shadow:0 0 0 1px var(--line);padding:clamp(48px,7vw,96px) clamp(24px,5vw,72px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:end;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(40px,5vw,76px);font-weight:600;letter-spacing:-.045em;line-height:.98}
+.cta h2 span{color:var(--t-b9a6ff)}
+.cta p{font-size:17px;line-height:1.55;color:var(--t-cfc8bc)}
+.cta .ctas{justify-content:flex-start;margin-top:24px}
+.cta .btn{background:var(--cta-btn-bg);color:var(--cta-btn-fg)}.cta .btn:hover{background:var(--t-surf)}
+.cta .btn.lt{background:transparent;color:var(--cta-fg);box-shadow:inset 0 0 0 1.5px rgba(251,248,242,.3)}
+footer{max-width:1280px;margin:0 auto;padding:48px var(--m) 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--ink-3)}
+footer ul{display:flex;gap:22px;list-style:none}
+footer a:hover{color:var(--ink)}
+
+/* ---------- live panels ---------- */
+.mc{position:absolute;left:0;top:0;width:20px;height:20px;z-index:10;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
+.mc.on{opacity:1}
+.mc svg{width:20px;height:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.mc .rp{position:absolute;left:-13px;top:-13px;width:28px;height:28px;border-radius:50%;background:rgba(124,92,255,.35);transform:scale(0);opacity:0}
+.mc .rp.go{animation:rip .5s ease-out}
+.press{transform:scale(.93)!important}
+.typing{min-height:1.6em}
+.typing .car{display:inline-block;width:1.5px;height:14px;background:var(--t-1f1f1f);vertical-align:-2px;animation:bl .9s infinite}
+.sendbar{display:flex;align-items:center;gap:10px;margin-top:6px}
+.sendbar .hint{font-size:11px;color:var(--t-5f6368)}
+.gm .tg .scan{display:flex;gap:4px;margin:2px 0 10px;height:6px}
+.gm .tg .scan i{flex:1;border-radius:3px;background:var(--t-ede9fe);animation:sh 1.2s ease-in-out infinite}
+.gm .tg .scan i:nth-child(2){animation-delay:.15s}.gm .tg .scan i:nth-child(3){animation-delay:.3s}
+.gm.found .tg .scan{visibility:hidden}
+@keyframes sh{50%{background:var(--t-c4b5fd)}}
+.gm .cc{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.gm.found .cc{opacity:1;transform:none}
+.gm .cc .fill{opacity:0;transform:translateX(-4px);transition:opacity .35s,transform .35s}
+.gm .cc .fill.on{opacity:1;transform:none}
+.gm .cc.acc{border-style:solid;border-color:var(--a-border)}
+.gm .cc.acc::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a-red)}
+.okline{display:none;margin-top:8px;font-size:11px;font-weight:600;color:var(--a-green)}
+.gm .cc.acc .okline{display:block;animation:pop .4s}
+.gm .cc.acc .acts{display:none}
+.gm mark.on{background:rgba(124,92,255,.16);box-shadow:inset 0 -2px 0 var(--a-violet)}
+.khead{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--a-border);font-size:12.5px}
+.khead .kb{width:22px;height:22px;flex:none;border-radius:6px;background:var(--a-violet);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.khead span{color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.khead em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--a-violetText);white-space:nowrap}
+.pbar{width:110px;height:6px;border-radius:3px;background:var(--t-f3f4f6);overflow:hidden}
+.pbar b{display:block;height:100%;width:0;background:var(--a-violet);border-radius:3px}
+.kitcard .line i{transition:all .3s}
+.kitcard .line.done i{background:var(--a-green);border-color:var(--a-green)}
+.kitcard .line.done .pbar b{background:var(--a-green)}
+.kdraft{max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.2,.8,.2,1)}
+.kdraft.on{max-height:240px}
+.kdraft .kt{margin:2px 0 0 30px;padding:10px 12px;border-radius:8px;background:var(--t-f9fafb);font-size:12px;line-height:1.5;color:var(--t-1f2937);white-space:pre-wrap;min-height:84px}
+.kdraft .kt .car{display:inline-block;width:1.5px;height:12px;background:var(--a-violet);vertical-align:-2px;animation:bl .9s infinite}
+.kdraft .kf{display:flex;justify-content:flex-end;gap:6px;padding:8px 0 10px}
+.handed{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--a-text2);animation:pop .4s}
+.handed b{width:20px;height:20px;border-radius:50%;background:#fde68a;display:grid;place-items:center;font-size:9px;color:#2b3340}
+.whead{display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px;border-bottom:1px solid var(--a-border);font-size:12.5px}
+.whead span{font-size:11px;color:var(--a-muted);font-weight:600}
+.woo .wr{transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1),max-height .5s,padding .5s,background .4s;max-height:90px;overflow:hidden;border-radius:8px}
+.woo .wr.enter{opacity:0;transform:translateY(12px)}
+.woo .wr.leave{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0}
+.woo .wr.ok{background:var(--a-greenFill)}
+.woo button.age{cursor:pointer;border:0;font:inherit;font-size:11px;font-weight:600;transition:transform .15s,background .3s,color .3s}
+.woo button.age:hover{filter:brightness(.96)}
+.woo .reply{display:block;font-size:11px;color:var(--a-green);font-weight:600;animation:pop .4s}
+.tg2{border:0;cursor:pointer;transition:background .3s}
+.tg2.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+.lockmsg{min-height:1.3em;margin-top:8px;font-size:13px;color:var(--violet-ink);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
+.lockmsg.on{opacity:1;transform:none}
+.tcell{position:relative}
+.marq{margin-top:22px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marq .lrow{margin-top:0;flex-wrap:nowrap;width:max-content;justify-content:flex-start;gap:56px;padding-right:56px;animation:mq 36s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+
+/* ---------- chrome extension scene (1160x700, scaled to fit) ---------- */
+.exthead{max-width:640px}
+.extstage{margin-top:48px}
+.xfit{position:relative;width:100%;overflow:visible}
+.xin{position:absolute;left:0;top:0;width:1160px;height:700px;transform-origin:0 0}
+.cw{position:absolute;left:0;top:0;width:1060px;height:600px;border-radius:14px;overflow:hidden;background:var(--t-surf);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px var(--t-sh4);font-family:var(--app);color:var(--t-1f1f1f)}
+.cw-tabs{display:flex;align-items:flex-end;gap:6px;height:38px;padding:0 12px;background:var(--t-dee1e6)}
+.cw-tabs > i{width:11px;height:11px;border-radius:50%;background:rgba(0,0,0,.18);align-self:center;margin-right:2px}
+.tab{display:flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:9px 9px 0 0;background:var(--t-surf);font-size:12px;color:var(--t-3c4043);max-width:240px;white-space:nowrap;overflow:hidden}
+.tab.dim{background:transparent;color:var(--t-5f6368)}
+.gm-ico{width:16px;height:12px;border-radius:2px;background:conic-gradient(from 200deg,#ea4335,#fbbc04,#34a853,#4285f4,#ea4335)}
+.cw-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-bottom:1px solid var(--t-e8eaed)}
+.omni{flex:1;height:28px;border-radius:999px;background:var(--t-f1f3f4);display:flex;align-items:center;padding:0 14px;font-size:12px;color:var(--t-5f6368)}
+.exts{display:flex;align-items:center;gap:10px}
+.puz{font-size:15px;color:var(--t-5f6368)}
+.togi-ico{position:relative;width:24px;height:24px;border-radius:6px;background:var(--a-violet);display:grid;place-items:center;transition:box-shadow .3s}
+.togi-ico svg{width:15px;height:15px}
+.togi-ico em{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;transition:transform .3s}
+.togi-ico em.bump{transform:scale(1.35)}
+.togi-ico.lit{box-shadow:0 0 0 4px rgba(124,92,255,.25)}
+.avt{width:26px;height:26px;border-radius:50%;background:#4560ed;color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center}
+.gmail{display:grid;grid-template-columns:168px minmax(0,1fr) 300px;height:calc(100% - 78px);background:var(--t-f6f8fc)}
+.gnav{padding:12px 10px;font-size:12.5px;color:var(--t-3c4043)}
+.glogo{display:flex;align-items:center;gap:7px;font-size:17px;color:var(--t-5f6368);margin:0 6px 12px}
+.glogo b{width:20px;height:15px;border-radius:3px;background:conic-gradient(from 200deg,#ea4335,#fbbc04,#34a853,#4285f4,#ea4335)}
+.compose{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:12px;background:var(--t-c2e7ff);font-weight:500;margin-bottom:10px}
+.gnav a{display:flex;justify-content:space-between;padding:6px 12px;border-radius:0 999px 999px 0;margin-left:-10px;padding-left:22px}
+.gnav a.on{background:var(--t-d3e3fd);font-weight:700}
+.gnav a em{font-style:normal}
+.gmain{position:relative;background:var(--t-surf);border-radius:14px 14px 0 0;margin-top:8px;overflow:hidden}
+.glist{position:absolute;inset:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.gmain.opened .glist{opacity:0;transform:translateX(-24px);pointer-events:none}
+.gr{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;height:40px;padding:0 16px;border-bottom:1px solid var(--t-f1f3f4);font-size:12.5px;color:var(--t-5f6368);background:var(--t-surf);transition:background .2s}
+.gr .from{color:var(--t-1f1f1f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .subj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .subj b{color:var(--t-1f1f1f);font-weight:400}
+.gr .time{text-align:right;font-size:11.5px}
+.gr.new{background:var(--t-surf);font-weight:700}
+.gr.new .from,.gr.new .subj b,.gr.new .time{font-weight:700;color:var(--t-1f1f1f)}
+.gr.hidden{max-height:0;height:0;opacity:0;border:0}
+.gr.arrive{animation:arrive .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes arrive{from{opacity:0;transform:translateY(-14px);background:var(--t-e8f0fe)}60%{background:var(--t-e8f0fe)}}
+.gr.hov{background:var(--t-f2f6fc);box-shadow:inset 1px 0 var(--t-dadce0),inset -1px 0 var(--t-dadce0),0 1px 2px var(--t-gsh)}
+.gopen{position:absolute;inset:0;padding:20px 26px;font-size:13px;line-height:1.6;color:var(--t-3c4043);opacity:0;transform:translateX(24px);transition:opacity .35s .05s,transform .45s .05s cubic-bezier(.2,.8,.2,1)}
+.gmain.opened .gopen{opacity:1;transform:none}
+.gopen h4{font-size:19px;font-weight:400;color:var(--t-1f1f1f);margin-bottom:14px}
+.gopen .fr{display:flex;gap:10px;align-items:center;margin-bottom:14px;font-size:12px;color:var(--t-5f6368)}
+.gopen .fr i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0b8043;color:#fff;font-style:normal;font-weight:500}
+.gopen .fr b{color:var(--t-1f1f1f)}
+.gopen .fr span{display:block}
+.gopen p{margin-bottom:10px}
+.gopen mark{background:transparent;color:inherit;border-radius:3px;transition:background .6s,box-shadow .6s}
+.gopen mark.on{background:rgba(124,92,255,.16);box-shadow:inset 0 -2px 0 var(--a-violet)}
+.xside{background:var(--t-surf);border-left:1px solid var(--t-e5e7eb);margin-top:8px;padding:12px;font-family:var(--app);color:var(--a-text);font-size:12px;position:relative;overflow:hidden}
+.xs-h{display:flex;justify-content:space-between;align-items:center}
+.xs-wm{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;color:var(--a-text)}
+.xs-wm svg{width:17px;height:17px}
+.xs-h small{font-size:10.5px;color:var(--a-muted)}
+.tabs2{display:flex;gap:4px;margin:10px 0 8px;font-size:11px}
+.tabs2 span{padding:4px 9px;border-radius:6px;color:var(--a-muted);font-weight:500}
+.tabs2 span.on{background:var(--a-violetSoft);color:var(--a-violetText)}
+.xstrip{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--a-violetText);background:var(--t-faf9ff);border:1px solid var(--t-ede9fe);border-radius:6px;padding:6px 9px;opacity:0;transition:opacity .3s}
+.xstrip.on{opacity:1}
+.xstrip i{width:6px;height:6px;border-radius:50%;background:#a78bfa;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.xcards{margin-top:8px;display:grid;gap:8px}
+.cc2{position:relative;background:var(--t-surf);border:1px dashed var(--a-violetDash);border-radius:8px;padding:10px 12px 10px 14px;font-size:11.5px;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.cc2.on{opacity:1;transform:none}
+.cc2.w{border-style:solid;border-color:var(--a-border)}
+.cc2.w::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--a-amber)}
+.cc2 .hd{display:flex;justify-content:space-between;align-items:center}
+.cc2 .ti{font-weight:600;font-size:12.5px;margin:6px 0}
+.cc2 .acts{display:flex;gap:6px;margin-top:8px}
+.cc2.gone{opacity:0;transform:translateX(30px) scale(.96)}
+.whos{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--a-muted)}
+.whos i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e5e7ec;font-style:normal;font-size:8.5px;font-weight:600;color:#2b3340}
+.whos i.me{background:#4560ed;color:#fff}
+.xdone{font-size:11.5px;font-weight:600;color:var(--a-green);background:var(--a-greenFill);border:1px solid var(--a-greenBorder);border-radius:8px;padding:8px 10px;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.xdone.on{opacity:1;transform:none}
+.mdash{position:absolute;right:0;bottom:0;width:430px;border-radius:14px;background:var(--t-surf);box-shadow:0 0 0 1px var(--t-l08),0 30px 60px -24px var(--t-sh45);padding:14px;font-family:var(--app);color:var(--a-text);font-size:12px}
+.md-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.md-h > span:nth-child(2){font-weight:600;font-size:12.5px;color:var(--a-text2)}
+.md-h em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:600;color:var(--a-green);display:flex;align-items:center;gap:5px}
+.md-h em::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--a-green)}
+.md-h em.busy{color:var(--a-violetText)}.md-h em.busy::before{background:var(--a-violet);animation:pulse .8s infinite}
+.md-rows{display:grid;gap:6px}
+.mr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 50px 52px;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--a-border);border-radius:8px;background:var(--t-surf);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mr::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--bar)}
+.mr b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr span{font-weight:600;color:var(--a-text2);text-align:right}
+.mr em{font-style:normal;font-size:11px;color:var(--a-muted);text-align:right}.mr em.r{color:var(--a-red);font-weight:600}
+.mr.fresh{box-shadow:0 0 0 2px rgba(124,92,255,.4)}
+.mr.fresh b::before{content:"#1 ";color:var(--a-violet)}
+.fly{position:absolute;left:0;top:0;width:276px;padding:9px 12px;border-radius:8px;background:var(--t-surf);border:1px solid var(--a-violetDash);box-shadow:0 18px 40px -12px rgba(60,40,140,.4);font-family:var(--app);font-size:12px;font-weight:600;color:var(--a-text);opacity:0;pointer-events:none;z-index:8;will-change:transform}
+.xsteps{justify-content:flex-start}
+.xsteps button{cursor:default}
+@media (max-width:980px){ .xsteps button span{display:none} }
+
+/* reveal */
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+  .js .rv.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:980px){
+  .nav ul{display:none}
+  .split,.split.rev{grid-template-columns:1fr}
+  .split.rev > :first-child{order:2}
+  .trust{grid-template-columns:1fr}
+  .cta-in{grid-template-columns:1fr}
+  .gm{grid-template-columns:1fr}
+  .gm .tg{border-left:0;border-top:1px solid var(--a-border)}
+  .steps button span{display:none}
+}
+@media (max-width:560px){ .nav .link{display:none} .chrome .url{min-width:0} }
+
+/* ---- 15 tells ---- */
+h1 span{color:var(--violet)}                                   /* 1 no gradients */
+.sec{padding-top:clamp(88px,11vh,124px)}                        /* 2 rhythm */
+.pill,.fine,.sw,.lockmsg{font-size:14px}                        /* 6 text size */
+.steps button{height:40px}
+.steps button:active,.tg2:active,.woo button.age:active,.theme:active,.chip:active{transform:scale(.95)}   /* 14 tap feedback */
+.btn.lt:active{transform:scale(.97)}
+.theme{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--ink-2);transition:background .2s,color .2s,transform .15s}
+.theme:hover{background:var(--paper);color:var(--ink)}
+.theme svg{width:20px;height:20px}
+.theme .moon{display:none}
+:root[data-theme=dark] .theme .sun{display:none}
+:root[data-theme=dark] .theme .moon{display:block}
+.ico{width:1em;height:1em;vertical-align:-.15em}
+@media (max-width:720px){ .steps button{height:44px;min-width:44px} .btn{height:48px} }
+
+
+/* ---- coded background ---- */
+:root{--bg-line:rgba(29,26,22,.18);--bg-fill:rgba(29,26,22,.03);--bg-violet:rgba(124,92,255,.62);--bg-violet-fill:rgba(124,92,255,.10)}
+:root[data-theme=dark]{--bg-line:rgba(214,224,255,.15);--bg-fill:rgba(214,224,255,.025);--bg-violet:rgba(150,124,255,.7);--bg-violet-fill:rgba(139,109,255,.12)}
+body{position:relative;background:transparent}
+.bgc{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+.logo .tlogo{width:28px;height:28px;display:block}
+.side .wm .tlogo{width:18px;height:18px}
+.xs-wm .tlogo{width:17px;height:17px}
+.togi-ico{background:#fff!important;box-shadow:inset 0 0 0 1px #e5e7eb}
+.togi-ico .tlogo{width:18px;height:18px}
+</style>
+<script>(function(){var t;try{t=localStorage.getItem('togi-theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+document.documentElement.dataset.theme=t;})()</script>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');window.beat=k=>dispatchEvent(new CustomEvent('togi:beat',{detail:{kind:k}}))</script>
+
+<canvas class="bgc" id="bgc" aria-hidden="true"></canvas>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="/" aria-label="Togi home"><img class="tlogo" src="togi-logo.png" alt="" width="28" height="28">togi</a>
+    <ul><li><a href="#how">How it works</a></li><li><a href="#extension">Extension</a></li><li><a href="#agent">Kit agent</a></li><li><a href="#team">Teams</a></li><li><a href="#trust">Security</a></li></ul>
+    <div class="r"><button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button><a class="link" href="https://app.togi.example/login">Sign in</a><a class="btn sm" href="https://app.togi.example/register">Start free</a></div>
+  </div>
+</header>
+
+<main>
+<!-- ================= HERO ================= -->
+<section class="hero" aria-label="Togi">
+  <span class="pill rv"><i></i>Now in private beta for sales engineers</span>
+  <h1 class="rv" style="--d:.06s">Every promise you make, <span>kept.</span></h1>
+  <p class="lead rv" style="--d:.12s">Togi reads your email and meetings, turns every commitment into a ranked task, and hands the busywork to an AI agent — so nothing slips between deals.</p>
+  <div class="ctas rv" style="--d:.18s"><a class="btn" href="https://app.togi.example/register">Start free</a><a class="btn lt" href="#how">See how it works</a></div>
+  <p class="fine rv" style="--d:.22s">Works with Gmail and Google Calendar · read-only · no email bodies stored</p>
+</section>
+
+<div class="stagewrap rv" style="--d:.2s">
+  <div class="stage" id="stage">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="url">app.togi.example</span></div>
+    <div class="fit" id="fit" role="img" aria-label="A live demo of the Togi dashboard: a commitment is detected from email, accepted, ranked first, planned, drafted by the Kit agent and sent, then a teammate is nudged.">
+      <div class="fit-in" id="fitIn">
+        <div class="app" id="app">
+          <aside class="side">
+            <div class="wm"><img class="tlogo" src="togi-logo.png" alt="">togi</div>
+            <a class="on"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Dashboard</a>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9l2-6h8l2 6v4H2z"/><path d="M2 9h4l1 2h2l1-2h4"/></svg>Inbox<span class="ct" id="inboxCt">4</span></a>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Commitments</a>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6h12M5 1.5v3M11 1.5v3"/></svg>Calendar</a>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="2.5"/><path d="M2 13c.5-2 2-3 4-3s3.5 1 4 3M11 5.5h3M12.5 4v3"/></svg>Waiting on<span class="ct" style="background:#f59e0b">3</span></a>
+            <small>Insights</small>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14V8M6 14V4M10 14V9M14 14V2"/></svg>Analytics</a>
+            <a><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Context engine</a>
+            <small>Agents</small>
+            <a id="kitNav"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2v3M6 9h.01M10 9h.01"/></svg>Kit<span class="ct" id="kitCt" style="display:none">1</span></a>
+          </aside>
+
+          <div class="main" id="main">
+            <div class="top"><div class="search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>Add a commitment or search…</div><span class="av">SC</span></div>
+            <div class="h5">Commitments <span class="seg"><span class="on">Focus</span><span>All</span></span></div>
+            <div class="kpis"><div><b class="v" id="kNew">4 new</b>to review</div><div><b id="kDraft">2 drafts</b>Kit is preparing</div><div><b>Execution health</b>2 critical · 6 active</div><div><b>3 waiting on</b>oldest 2 days</div></div>
+            <div class="lbl"><span>Today's focus</span><span>ranked by deal impact</span></div>
+            <div class="rows" id="rows">
+              <div class="row" data-id="a" style="--bar:var(--a-red)"><span class="ck"></span><span><b>Prepare Q1 roadmap deck for Helix Photonics<small>› 2/4</small></b><span class="d">Meeting in 3 days · 2 subtasks open</span></span><span class="v">$340K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6h12"/></svg><span class="du">Fri</span></div>
+              <div class="row" data-id="b" style="--bar:var(--a-amber)"><span class="ck"></span><span><b>Check in on Quanta Labs pilot results<small>› 0/2</small></b><span class="d">No reply in 6 days on an active pilot</span></span><span class="v">$95K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg><span class="du">Today</span></div>
+              <div class="row" data-id="c" style="--bar:var(--a-amber)"><span class="ck"></span><span><b><span class="tag w">Waiting on</span>Confirm 780 nm module firmware</b><span class="d">Priya · asked Monday · no update</span></span><span class="v">$180K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg><span class="du">Wed</span></div>
+              <div class="row" data-id="d" style="--bar:var(--bar-mute2)"><span class="ck"></span><span><b>Finalize terms with Northwind Bio legal<small>› 1/3</small></b><span class="d">Redlines received · §4.2 open</span></span><span class="v">$520K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg><span class="du r">Overdue</span></div>
+            </div>
+            <div class="lbl ondeck"><span>On deck (5)</span><span></span></div>
+            <div class="rows">
+              <div class="row" style="--bar:var(--bar-mute);opacity:.75"><span class="ck"></span><span><b>Send loaner unit T&amp;Cs to Quanta</b><span class="d">Promised on Tuesday's call</span></span><span class="v">$95K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg><span class="du">Next wk</span></div>
+              <div class="row" style="--bar:var(--bar-mute);opacity:.6"><span class="ck"></span><span><b>Log demo notes to HubSpot</b><span class="d">Kit can do this</span></span><span class="v">—</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg><span class="du">Fri</span></div>
+            </div>
+            <!-- the kit window -->
+            <div class="kit" id="kit">
+              <div class="kh"><span class="kb">K</span><b>Kit</b>· drafting from context<span id="kitState"><i></i>writing</span></div>
+              <div class="ctx"><span>Thread · 7 msgs</span><span>Price book v12</span><span>Bench export.csv</span><span>Deal · Spectra eval</span></div>
+              <div class="draft" id="draft"></div>
+              <div class="kf"><span class="chip">Edit</span><span class="chip p" id="kitSend">Approve &amp; send</span></div>
+            </div>
+          </div>
+
+          <div class="det" id="det">
+            <div class="empty">Select a commitment to see why it matters and the plan to finish it.</div>
+            <div class="body">
+              <h6>Send calibration data + revised quote</h6>
+              <div class="deal"><span>Spectra eval</span><span>$180K</span><span>Dr. Martinez</span><span>Due Thu</span></div>
+              <div class="why"><b>Why it's #1.</b> You promised Thursday in writing on a $180K deal in technical evaluation. Dr. Martinez usually replies within a day, so a miss here is visible.</div>
+              <div class="sub"><span>Execution plan</span><span id="planCt">0/3</span></div>
+              <div class="plan" id="plan"></div>
+            </div>
+          </div>
+
+          <div class="toast" id="toast"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 7l9 6 9-6M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></span><div><b id="toastT">New commitment detected</b><span id="toastS">From your reply to Dr. Martinez: "I'll send the calibration data and a revised quote by Thursday."</span><div class="ta" id="toastA"><em id="toastBtn">Review</em><em class="g">Later</em></div></div></div>
+        </div>
+        <div class="cursor" id="cur"><span class="ripple" id="rip"></span><svg viewBox="0 0 24 24"><path d="M4 2.5l15.5 9.2-6.6 1.4-3.2 6.4z" fill="#1D1A16" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="name">Sam</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="steps" id="steps" role="tablist" aria-label="Demo steps">
+    <button type="button" data-s="0"><b>1</b><span>Detect</span></button>
+    <button type="button" data-s="1"><b>2</b><span>Prioritize</span></button>
+    <button type="button" data-s="2"><b>3</b><span>Plan</span></button>
+    <button type="button" data-s="3"><b>4</b><span>Kit drafts</span></button>
+    <button type="button" data-s="4"><b>5</b><span>Follow up</span></button>
+  </div>
+  <p class="caption" id="caption" aria-live="polite" style="text-align:center"></p>
+</div>
+
+<section class="logos wrap" aria-label="Where our early users come from">
+  <p class="rv">Shaped with sales engineers from</p>
+  <div class="marq rv" style="--d:.06s"><div class="lrow"><span>MIT Sloan</span><span>Northeastern</span><span>ADMET</span><span>CILS</span><span>Lumen Instruments</span><span aria-hidden="true">MIT Sloan</span><span aria-hidden="true">Northeastern</span><span aria-hidden="true">ADMET</span><span aria-hidden="true">CILS</span><span aria-hidden="true">Lumen Instruments</span></div></div>
+</section>
+
+<!-- ================= DETECT ================= -->
+<section class="sec wrap" id="how" aria-label="Detect">
+  <div class="split">
+    <div>
+      <h2 class="rv">It catches the promises you forget.</h2>
+      <p class="sub rv" style="--d:.06s">Togi sits in your Gmail sidebar and reads each thread as it lands. When you — or your customer — commit to something, it shows up as a card with the deal, the person and the deadline already filled in.</p>
+      <ul class="points">
+        <li class="rv" style="--d:.1s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 10 3 3 7-7"/></svg><span><b>Both directions.</b> Your promises, and what customers and teammates owe you.</span></li>
+        <li class="rv" style="--d:.14s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 10 3 3 7-7"/></svg><span><b>Email and meetings.</b> Calendar and Meet notes, not just the inbox.</span></li>
+        <li class="rv" style="--d:.18s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 10 3 3 7-7"/></svg><span><b>You stay in charge.</b> Accept, edit or dismiss in one click.</span></li>
+      </ul>
+    </div>
+    <div class="panel rv" style="--d:.1s">
+      <div class="gm" id="gmail" data-ui>
+        <div class="mail">
+          <h4>Re: Spectra eval — next steps</h4>
+          <div class="fr"><i>SC</i><div><b>Sam Carter</b>to Dr. Elena Martinez, Priya</div></div>
+          <p>Thank you for hosting us yesterday — great to see the stability results on your bench.</p>
+          <p id="typeLine" class="typing"></p>
+          <p id="typeLine2" class="typing"></p>
+          <div class="sendbar"><span class="chip p" id="gmSend">Send</span><span class="hint" id="gmHint">Draft saved</span></div>
+        </div>
+        <div class="tg">
+          <div class="tg-h"><span>togi</span><small id="tgNote">Checking this thread…</small></div>
+          <div class="scan" id="tgScan"><i></i><i></i><i></i></div>
+          <div class="cc" id="gmCard">
+            <span class="tag" id="gmTag">Suggested</span>
+            <div class="ti">Send calibration data + revised quote</div>
+            <dl class="cg"><div><dt>Due</dt><dd class="r fill">Thu, Nov 6</dd></div><div><dt>Deal</dt><dd class="fill">Spectra · $180K</dd></div><div><dt>With</dt><dd class="fill">Dr. Martinez</dd></div><div><dt>Source</dt><dd class="fill">Email</dd></div></dl>
+            <div class="acts" id="gmActs"><span class="chip p" id="gmAccept">Accept ▾</span><span class="chip">Dismiss ▾</span></div>
+            <div class="okline" id="gmOk">Added to today's focus · #1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= CHROME EXTENSION ================= -->
+<section class="sec wrap" id="extension" aria-label="Chrome extension">
+  <div class="exthead">
+    <h2 class="rv">Togi lives in your Gmail.</h2>
+    <p class="sub rv" style="--d:.06s">The Chrome extension reads each email as it arrives, suggests the commitment inside it, and sends what you accept straight to your dashboard. No copy-paste, no new tab.</p>
+    <div class="ctas rv" style="--d:.1s;justify-content:flex-start;margin-top:22px"><a class="btn" href="#" aria-label="Add Togi to Chrome (link coming soon)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M12 2a10 10 0 0 1 8.66 5H12a5 5 0 0 0-4.33 2.5L3.34 7A10 10 0 0 1 12 2z" fill="#ea4335"/><path d="M3.34 7l4.33 7.5A5 5 0 0 0 12 17l-4.33 7.5A10 10 0 0 1 3.34 7z" fill="#34a853" transform="translate(0 -2.5)"/><path d="M20.66 7A10 10 0 0 1 12 22l4.33-7.5A5 5 0 0 0 17 12a5 5 0 0 0-.67-2.5z" fill="#fbbc04"/><circle cx="12" cy="12" r="3.6" fill="#4285f4" stroke="#fff" stroke-width="1.4"/></svg>Add to Chrome</a><a class="btn lt" href="https://app.togi.example/register">Or start on the web</a></div>
+  </div>
+
+  <div class="extstage rv" style="--d:.1s">
+    <div class="xfit" id="xfit">
+      <div class="xin" id="xin">
+        <!-- chrome window -->
+        <div class="cw">
+          <div class="cw-tabs"><i></i><i></i><i></i><span class="tab"><b class="gm-ico"></b>Inbox (12) – sam@helix…</span><span class="tab dim">Togi</span></div>
+          <div class="cw-bar"><span class="omni">mail.google.com/mail/u/0/#inbox</span><span class="exts"><span class="puz" aria-hidden="true">⧉</span><span class="togi-ico" id="xIco"><img class="tlogo" src="togi-logo.png" alt=""><em id="xBadge">2</em></span><span class="avt">SC</span></span></div>
+          <div class="gmail">
+            <div class="gnav"><div class="glogo"><b></b>Gmail</div><span class="compose"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>&nbsp;Compose</span><a class="on">Inbox<em id="xInboxN">12</em></a><a>Starred</a><a>Snoozed</a><a>Sent</a><a>Drafts</a></div>
+            <div class="gmain" id="gMain">
+              <div class="glist" id="gList">
+                <div class="gr new" id="gNew"><span class="from">Dr. Elena Martinez</span><span class="subj"><b>Re: Spectra eval — spec sheet</b> — Could you send the updated spec sheet with the 780 nm…</span><span class="time">9:41</span></div>
+                <div class="gr"><span class="from">Priya Raman</span><span class="subj"><b>Firmware notes</b> — Draft attached, checking Q1 build…</span><span class="time">9:12</span></div>
+                <div class="gr"><span class="from">Helix Photonics</span><span class="subj"><b>Agenda for Friday</b> — Roadmap review, 45 min…</span><span class="time">Tue</span></div>
+                <div class="gr"><span class="from">HubSpot</span><span class="subj"><b>Deal stage changed</b> — Spectra eval → Technical eval</span><span class="time">Tue</span></div>
+                <div class="gr"><span class="from">Ana · Quanta Labs</span><span class="subj"><b>Pilot week 2</b> — Numbers look good so far…</span><span class="time">Mon</span></div>
+              </div>
+              <div class="gopen" id="gOpen">
+                <h4>Re: Spectra eval — spec sheet</h4>
+                <div class="fr"><i>EM</i><div><b>Dr. Elena Martinez</b> &lt;e.martinez@spectra.example&gt;<span>to me, Priya · 9:41</span></div></div>
+                <p>Hi Sam,</p>
+                <p>Thanks again for the demo. Before our review on Friday, <mark id="xMark">could you send the updated spec sheet with the 780 nm module by Wednesday?</mark></p>
+                <p>We'll share the bench results from our side by Thursday.</p>
+                <p>Best,<br>Elena</p>
+              </div>
+            </div>
+            <aside class="xside" id="xSide">
+              <div class="xs-h"><span class="xs-wm"><img class="tlogo" src="togi-logo.png" alt="">togi</span><small id="xNote">Open an email</small></div>
+              <div class="tabs2"><span class="on">Your commitments</span><span>Waiting on</span></div>
+              <div class="xstrip" id="xStrip"><i></i><span>Checking this thread…</span></div>
+              <div class="xcards" id="xCards">
+                <div class="cc2" id="xC1">
+                  <div class="hd"><span class="tag">Suggested</span><span class="whos"><i class="me">SC</i></span></div>
+                  <div class="ti">Send updated spec sheet (780 nm)</div>
+                  <dl class="cg"><div><dt>Due</dt><dd class="r">Wed, Nov 5</dd></div><div><dt>Deal</dt><dd>Spectra · $180K</dd></div><div><dt>For</dt><dd>Dr. Martinez</dd></div><div><dt>Source</dt><dd>This email</dd></div></dl>
+                  <div class="acts"><span class="chip p" id="xAccept">Accept ▾</span><span class="chip">Dismiss ▾</span></div>
+                </div>
+                <div class="cc2 w" id="xC2">
+                  <div class="hd"><span class="tag w">Waiting on</span><span class="whos"><i>EM</i>→<i class="me">SC</i></span></div>
+                  <div class="ti">Bench results from Spectra</div>
+                  <dl class="cg"><div><dt>Expected</dt><dd>Thu, Nov 6</dd></div><div><dt>Holder</dt><dd>Dr. Martinez</dd></div></dl>
+                  <div class="acts"><span class="chip" id="xTrack">Track</span></div>
+                </div>
+                <div class="xdone" id="xDone"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Added to your dashboard · #1 today</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- mini dashboard it lands in -->
+        <div class="mdash" id="mDash">
+          <div class="md-h"><span class="xs-wm"><img class="tlogo" src="togi-logo.png" alt="">togi</span><span>Today's focus</span><em id="mSync">synced</em></div>
+          <div class="md-rows" id="mRows">
+            <div class="mr" style="--bar:var(--a-red)"><b>Send calibration data + revised quote</b><span>$180K</span><em class="r">Thu</em></div>
+            <div class="mr" style="--bar:var(--a-amber)"><b>Check in on Quanta Labs pilot</b><span>$95K</span><em>Today</em></div>
+            <div class="mr" style="--bar:var(--bar-mute2)"><b>Finalize Northwind Bio terms</b><span>$520K</span><em class="r">Overdue</em></div>
+          </div>
+        </div>
+        <div class="fly" id="xFly"></div>
+      </div>
+    </div>
+    <div class="steps xsteps" id="xSteps" aria-hidden="true">
+      <button type="button" tabindex="-1"><b>1</b><span>Email arrives</span></button>
+      <button type="button" tabindex="-1"><b>2</b><span>Togi reads it</span></button>
+      <button type="button" tabindex="-1"><b>3</b><span>Suggests a commitment</span></button>
+      <button type="button" tabindex="-1"><b>4</b><span>You accept</span></button>
+      <button type="button" tabindex="-1"><b>5</b><span>On your dashboard</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KIT ================= -->
+<section class="sec wrap" id="agent" aria-label="Kit agent">
+  <div class="split rev">
+    <div class="panel rv kitcard" id="kitcard" data-ui>
+      <div class="khead"><span class="kb">K</span><b>Kit</b><span>· Send calibration data + revised quote</span><em id="kStat">3 steps left</em></div>
+      <div class="line"><i class="d"></i><span>Pull bench calibration export<small>Done · attached from Drive</small></span><span class="tag g">done</span></div>
+      <div class="line" id="kL1"><i class="k"></i><span>Draft cover email with revised quote<small id="kS1">Kit · reading the thread…</small></span><span class="pbar"><b id="kB1"></b></span></div>
+      <div class="kdraft" id="kDraft"><div class="kt" id="kText"></div><div class="kf"><span class="chip">Edit</span><span class="chip p" id="kApprove">Approve &amp; send</span></div></div>
+      <div class="line" id="kL2"><i class="k"></i><span>Log demo notes to HubSpot<small id="kS2">Kit · waiting</small></span><span class="pbar"><b id="kB2"></b></span></div>
+      <div class="line" id="kL3"><i></i><span>Confirm warranty terms with finance<small id="kS3">Suggested handoff · Mark</small></span><span class="chip" id="kHand">Hand off</span></div>
+    </div>
+    <div>
+      <h2 class="rv">Hand the busywork to Kit.</h2>
+      <p class="sub rv" style="--d:.06s">Kit is Togi's agent. It breaks a commitment into steps, drafts what it can with the whole thread and deal history packed in, and waits for your approval before anything leaves your inbox.</p>
+      <ul class="points">
+        <li class="rv" style="--d:.1s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 10 3 3 7-7"/></svg><span><b>Drafts, not decisions.</b> You approve every email and CRM update.</span></li>
+        <li class="rv" style="--d:.14s"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 10 3 3 7-7"/></svg><span><b>Context included.</b> Thread, attachments, price book and deal stage.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section class="sec wrap" id="team" aria-label="Waiting on">
+  <div class="split">
+    <div>
+      <h2 class="rv">Know who owes you what.</h2>
+      <p class="sub rv" style="--d:.06s">Half of a deal is waiting on other people — engineering, finance, the customer. Togi tracks every one and nudges before the silence costs you a week.</p>
+    </div>
+    <div class="panel rv woo" style="--d:.1s" data-ui id="woo">
+      <div class="whead"><b>Waiting on others</b><span id="wCount">4 open</span></div>
+      <div id="wList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section class="sec wrap" id="trust" aria-label="Security">
+  <h2 class="rv">Your inbox is your customers' inbox too.</h2>
+  <p class="sub rv" style="--d:.06s">So Togi asks for as little as it can and never acts alone.</p>
+  <div class="trust">
+    <div class="tcell rv"><h3>Read-only by default</h3><p>Togi reads new threads to find commitments. It can't send, delete or move anything.</p><div class="sw"><span>Read new threads</span><button type="button" class="tg2 on" role="switch" aria-checked="true" aria-label="Read new threads" data-lock="Togi needs this to find commitments. You can disconnect any time in Settings."></button></div><p class="lockmsg" aria-live="polite"></p></div>
+    <div class="tcell rv" style="--d:.06s"><h3>Nothing kept it doesn't need</h3><p>Raw email bodies aren't stored — only the commitment and its context.</p><div class="sw"><span>Store email bodies</span><button type="button" class="tg2" role="switch" aria-checked="false" aria-label="Store email bodies" data-lock="Not an option. Togi keeps the commitment, never the email."></button></div><p class="lockmsg" aria-live="polite"></p></div>
+    <div class="tcell rv" style="--d:.12s"><h3>You approve every send</h3><p>Kit drafts. You review and send. Data is deleted within 30 days of a request.</p><div class="sw" id="swSend"><span>Send without approval</span><button type="button" class="tg2" role="switch" aria-checked="false" aria-label="Send without approval" data-lock="Kit always asks first. Nothing leaves your inbox without you."></button></div><p class="lockmsg" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="cta" aria-label="Get started">
+  <div class="cta-in rv">
+    <h2>Stop dropping <span>promises.</span></h2>
+    <div><p>Connect Gmail and Calendar in two minutes. Tomorrow morning, Togi shows you every open commitment across your deals — and the one that's about to slip.</p>
+      <div class="ctas"><a class="btn" href="https://app.togi.example/register">Start free</a><a class="btn lt" href="https://app.togi.example/login">Sign in</a></div></div>
+  </div>
+</section>
+</main>
+<footer><span>© 2026 Togi · Execution intelligence for technical sales</span><ul><li><a href="https://app.togi.example/privacy">Privacy</a></li><li><a href="#how">How it works</a></li><li><a href="mailto:hello@togi.example">Contact</a></li></ul></footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+
+  /* reveal + section moments */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* fit the 1200x720 app into the stage */
+  const fit = $('fit'), fitIn = $('fitIn');
+  // phones get a closer crop of the commitments column instead of a postage stamp of the whole app
+  function scaleApp(){
+    const narrow = fit.clientWidth < 700, view = narrow ? 640 : 1200, x0 = narrow ? 200 : 0, h = narrow ? 560 : 720;
+    const s = fit.clientWidth/view;
+    fitIn.style.transform = `scale(${s}) translateX(${-x0}px)`; fit.style.height = (h*s) + 'px';
+  }
+  addEventListener('resize', scaleApp); scaleApp();
+
+  /* the stage settles in as you scroll toward it */
+  const stage = $('stage'), nav = $('nav');
+  function onScroll(){
+    nav.classList.toggle('sh', scrollY > 8);
+    const r = stage.getBoundingClientRect(), p = clamp(1 - (r.top - innerHeight*.15)/(innerHeight*.75));
+    stage.style.transform = reduce ? 'none' : `rotateX(${(1 - p)*14}deg) scale(${.94 + .06*p})`;
+  }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ================= the guided demo ================= */
+  const app = $('app'), cur = $('cur'), rip = $('rip'), rows = $('rows'), det = $('det'), plan = $('plan'), toast = $('toast'), kit = $('kit'), draft = $('draft');
+  const steps = [...document.querySelectorAll('#steps button')], cap = $('caption');
+  const captions = [
+    'Togi spots a promise in your reply to Dr. Martinez.',
+    'Accepted. It jumps to #1 — $180K deal, due Thursday.',
+    'Open it to see why it matters and a plan to finish.',
+    'Kit drafts the email from the thread. You approve.',
+    'Sent. Togi tracks the reply and nudges Priya on firmware.'
+  ];
+  let pos = {x:600, y:420};
+  function center(el, dx = 0, dy = 0){
+    // position inside the unscaled 1200x720 app
+    let x = 0, y = 0, n = el;
+    while (n && n !== app){ x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return {x: x + el.offsetWidth/2 + dx, y: y + el.offsetHeight/2 + dy};
+  }
+  async function move(el, dx, dy){
+    const t = center(el, dx, dy), d = Math.hypot(t.x - pos.x, t.y - pos.y), ms = reduce ? 0 : Math.min(1400, 560 + d*.9);
+    // a gentle arc, like a hand
+    const mx = (pos.x + t.x)/2 + (t.y - pos.y)*.12, my = (pos.y + t.y)/2 - (t.x - pos.x)*.12;
+    const a = {...pos}, st = performance.now();
+    await new Promise(res => {
+      (function f(now){
+        const k = ms ? Math.min(1, Math.max(0, (now - st)/ms)) : 1, e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+        const x = (1-e)*(1-e)*a.x + 2*(1-e)*e*mx + e*e*t.x, y = (1-e)*(1-e)*a.y + 2*(1-e)*e*my + e*e*t.y;
+        cur.style.transform = `translate(${x}px,${y}px)`;
+        k < 1 ? requestAnimationFrame(f) : res();
+      })(st);
+    });
+    pos = t;
+  }
+  async function click(el){
+    rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go');
+    if (el){ el.classList.add('press'); await sleep(140); el.classList.remove('press'); }
+    await sleep(220);
+  }
+  function stepOn(i){ steps.forEach((b, j) => b.classList.toggle('on', j === i)); cap.textContent = captions[i]; }
+  async function type(el, text, speed = 14){
+    el.innerHTML = '<span class="car"></span>';
+    for (let i = 1; i <= text.length; i += reduce ? text.length : 2){
+      el.innerHTML = text.slice(0, i).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '<span class="car"></span>';
+      await sleep(speed);
+    }
+    el.innerHTML = text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  }
+
+  const NEW_ROW = `<div class="row sugg" data-id="n"><span class="ck"></span><span><b><span class="tag">Suggested</span>Send calibration data + revised quote</b><span class="d">From your email to Dr. Martinez · due Thu · $180K</span></span><span class="act"><span class="chip p" data-a="accept">Accept ▾</span><span class="chip">Dismiss</span></span><span class="v">$180K</span><svg class="src" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="m2 4 6 5 6-5"/></svg><span class="du r">Thu</span></div>`;
+  const PLAN = [
+    ['d', 'Pull bench calibration export', 'Done · attached from Drive'],
+    ['', 'Draft cover email with revised quote', 'Kit can draft this', true],
+    ['', 'Confirm warranty terms with finance', 'Suggested handoff · Mark'],
+  ];
+  const BASE = rows.innerHTML;
+  const DRAFT = "Hi Dr. Martinez,\n\nAs promised, attached is the calibration data from Tuesday's bench session, along with a revised quote that includes the extended 3-year warranty.\n\nHappy to walk through the numbers on a short call this week.\n\nBest,\nSam";
+
+  let run = 0, visible = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, {threshold:.2}).observe(stage);
+  const wait = async () => { while (!visible && !reduce) await new Promise(r => setTimeout(r, 300)); };
+
+  async function demo(){
+    const me = ++run;
+    const alive = () => me === run;
+    // reset
+    rows.innerHTML = BASE; det.classList.remove('open'); plan.innerHTML = ''; $('planCt').textContent = '0/3';
+    toast.classList.remove('on'); kit.classList.remove('on'); $('kitCt').style.display = 'none';
+    $('kNew').textContent = '4 new'; $('kDraft').textContent = '2 drafts';
+    await wait(); if (!alive()) return;
+
+    // 1 · detect
+    stepOn(0);
+    await move($('main'), 120, 40); await sleep(500); if (!alive()) return;
+    $('toastT').textContent = 'New commitment detected';
+    $('toastS').textContent = 'From your reply to Dr. Martinez: "I\'ll send the calibration data and a revised quote by Thursday."';
+    $('toastBtn').textContent = 'Review'; $('toastA').style.display = 'flex';
+    toast.classList.add('on'); $('inboxCt').textContent = '5'; $('inboxCt').classList.add('bump'); setTimeout(() => $('inboxCt').classList.remove('bump'), 300);
+    $('kNew').textContent = '5 new';
+    await sleep(1200); await move($('toastBtn')); await click($('toastBtn')); if (!alive()) return;
+    toast.classList.remove('on');
+    rows.insertAdjacentHTML('afterbegin', NEW_ROW);
+    const nr = rows.querySelector('[data-id="n"]'); nr.animate([{opacity:0, transform:'translateY(-8px)'},{opacity:1, transform:'none'}], {duration:450, easing:'cubic-bezier(.2,.8,.2,1)'});
+    await sleep(900);
+
+    // 2 · prioritize
+    stepOn(1);
+    const acc = nr.querySelector('[data-a="accept"]');
+    await move(acc); await click(acc); beat('accept'); if (!alive()) return;
+    nr.classList.remove('sugg'); nr.style.setProperty('--bar', 'var(--a-red)');
+    nr.querySelector('b').innerHTML = 'Send calibration data + revised quote<small>› 1/3</small>';
+    nr.querySelector('.d').textContent = 'Promised in writing · Thursday deadline at risk';
+    $('kNew').textContent = '4 new';
+    nr.animate([{boxShadow:'0 0 0 2px rgba(124,92,255,.5)'},{boxShadow:'0 0 0 0 rgba(124,92,255,0)'}], {duration:1200});
+    await sleep(1300);
+
+    // 3 · plan
+    stepOn(2);
+    await move(nr, -120, 0); nr.classList.add('hov'); await sleep(250); await click(); if (!alive()) return;
+    nr.classList.remove('hov'); nr.classList.add('sel'); det.classList.add('open');
+    for (const [st, t, s, k] of PLAN){
+      await sleep(380);
+      plan.insertAdjacentHTML('beforeend', `<div class="task new${k ? ' tk' : ''}"><i class="${st}"></i><span>${t}<small>${s}</small></span>${k ? '<span class="chip p" data-a="kit">Hand to Kit</span>' : ''}</div>`);
+    }
+    $('planCt').textContent = '1/3';
+    await sleep(900);
+
+    // 4 · kit drafts
+    stepOn(3);
+    const hk = plan.querySelector('[data-a="kit"]');
+    await move(hk); await click(hk); if (!alive()) return;
+    hk.outerHTML = '<span class="tag k">Kit</span>';
+    plan.querySelectorAll('.task')[1].querySelector('i').className = 'k';
+    $('kitCt').style.display = ''; $('kDraft').textContent = '3 drafts';
+    $('kitState').innerHTML = '<i></i>writing'; kit.classList.add('on');
+    await type(draft, DRAFT, 16); if (!alive()) return;
+    $('kitState').innerHTML = 'ready for review';
+    await sleep(500);
+    await move($('kitSend')); await click($('kitSend')); beat('send'); if (!alive()) return;
+    kit.classList.remove('on');
+    const t2 = plan.querySelectorAll('.task')[1];
+    t2.querySelector('i').className = 'd'; t2.querySelector('small').textContent = 'Sent Wed 4:12pm · tracking reply';
+    $('planCt').textContent = '2/3'; $('kitCt').style.display = 'none'; $('kDraft').textContent = '2 drafts';
+    await sleep(900);
+
+    // 5 · follow up
+    stepOn(4);
+    $('toastT').textContent = 'Priya hasn\'t replied in 2 days';
+    $('toastS').textContent = 'Firmware confirmation for the 780 nm module is blocking your $180K quote.';
+    $('toastBtn').textContent = 'Nudge Priya'; toast.classList.add('on');
+    await sleep(900); await move($('toastBtn')); await click($('toastBtn')); if (!alive()) return;
+    $('toastT').textContent = 'Nudge sent'; $('toastS').textContent = 'Togi will remind you again Thursday morning if there\'s no answer.'; $('toastA').style.display = 'none';
+    const fw = rows.querySelector('[data-id="c"]');
+    fw.querySelector('.d').textContent = 'Priya · nudged just now · Togi is watching';
+    fw.animate([{background:'#fffbeb'},{background:'#fff'}], {duration:1400});
+    await sleep(2200); toast.classList.remove('on');
+    await move($('main'), 160, 120);
+    await sleep(1600);
+    if (!reduce && alive()) demo();
+  }
+
+  /* ================= live panels below the hero ================= */
+  const CUR_SVG = '<span class="rp"></span><svg viewBox="0 0 24 24"><path d="M4 2.5l15.5 9.2-6.6 1.4-3.2 6.4z" fill="#1D1A16" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function pointer(host){
+    const c = document.createElement('div'); c.className = 'mc'; c.innerHTML = CUR_SVG; host.appendChild(c);
+    let p = {x: host.clientWidth*.85, y: host.clientHeight*.9};
+    c.style.transform = `translate(${p.x}px,${p.y}px)`;
+    return {
+      show(){ c.classList.add('on'); }, hide(){ c.classList.remove('on'); },
+      async move(el, dx = 0, dy = 0){
+        const h = host.getBoundingClientRect(), r = el.getBoundingClientRect();
+        const sc = h.width/(host.offsetWidth || h.width) || 1;   // the host may be scaled
+        const t = {x: (r.left - h.left + r.width/2)/sc + dx, y: (r.top - h.top + r.height/2)/sc + dy};
+        const ms = reduce ? 0 : Math.min(1200, 480 + Math.hypot(t.x - p.x, t.y - p.y)*1.1);
+        const a = {...p}, mx = (a.x + t.x)/2 + (t.y - a.y)*.15, my = (a.y + t.y)/2 - (t.x - a.x)*.15, st = performance.now();
+        await new Promise(res => (function f(now){
+          const k = ms ? Math.min(1, Math.max(0, (now - st)/ms)) : 1, e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+          c.style.transform = `translate(${(1-e)*(1-e)*a.x + 2*(1-e)*e*mx + e*e*t.x}px,${(1-e)*(1-e)*a.y + 2*(1-e)*e*my + e*e*t.y}px)`;
+          k < 1 ? requestAnimationFrame(f) : res();
+        })(st));
+        p = t;
+      },
+      async click(el){
+        const rp = c.querySelector('.rp'); rp.classList.remove('go'); void rp.offsetWidth; rp.classList.add('go');
+        if (el){ el.classList.add('press'); await sleep(130); el.classList.remove('press'); }
+        await sleep(200);
+      }
+    };
+  }
+  // run a scene while its panel is on screen; reduced motion gets the end state once
+  function live(host, scene){
+    let vis = false, running = false;
+    const go = async () => { running = true; do { await scene(); await sleep(2000); } while (vis && !reduce); running = false; };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !running) go(); }, {threshold:.35}).observe(host);
+  }
+  // human typing: uneven rhythm, pauses after punctuation, one typo fixed with backspace
+  async function humanType(el, text, typo){
+    let out = '';
+    const put = () => { el.innerHTML = esc(out) + '<span class="car"></span>'; };
+    for (let i = 0; i < text.length; i++){
+      if (typo && i === typo.at){
+        for (const ch of typo.wrong){ out += ch; put(); await sleep(40 + Math.random()*60); }
+        await sleep(420);
+        for (let k = 0; k < typo.wrong.length; k++){ out = out.slice(0, -1); put(); await sleep(60); }
+        await sleep(150);
+      }
+      out += text[i]; put();
+      await sleep(text[i] === ' ' ? 35 + Math.random()*70 : 20 + Math.random()*50 + (/[,.]/.test(text[i]) ? 200 : 0));
+    }
+    el.innerHTML = esc(out);
+  }
+
+  // 1 · detect: the email gets written, Togi catches the promise
+  (() => {
+    const gm = $('gmail'), panel = gm.parentElement, pt = pointer(panel);
+    const L1 = $('typeLine'), L2 = $('typeLine2'), card = $('gmCard');
+    const promise = "I'll send the calibration data and a revised quote with the extended warranty by Thursday.";
+    live(panel, async () => {
+      gm.classList.remove('found'); card.classList.remove('acc'); $('gmTag').textContent = 'Suggested';
+      card.querySelectorAll('.fill').forEach(f => f.classList.remove('on'));
+      L1.innerHTML = '<span class="car"></span>'; L2.textContent = '';
+      $('tgNote').textContent = 'Checking this thread…'; $('gmHint').textContent = 'Draft saved';
+      await sleep(500);
+      await humanType(L1, promise, {at: 13, wrong: 'calbir'});
+      await sleep(200);
+      await humanType(L2, 'Priya will confirm whether the 780 nm module ships with the Q1 firmware.', {at: 45, wrong: 'shpis'});
+      L1.innerHTML = '<mark>' + esc(promise) + '</mark>';
+      await sleep(60); L1.querySelector('mark').classList.add('on');
+      await sleep(500);
+      gm.classList.add('found'); $('tgNote').textContent = '1 new commitment';
+      for (const f of card.querySelectorAll('.fill')){ await sleep(220); f.classList.add('on'); }
+      await sleep(600);
+      pt.show(); await pt.move($('gmAccept')); await pt.click($('gmAccept')); beat('accept');
+      card.classList.add('acc'); $('gmTag').textContent = 'Accepted';
+      await sleep(900);
+      await pt.move($('gmSend')); await pt.click($('gmSend')); $('gmHint').textContent = 'Sent · Togi is tracking the reply';
+      await sleep(1400); pt.hide(); await sleep(1600);
+    });
+  })();
+
+  // 2 · kit: steps run, a draft gets written and approved, one task handed off
+  (() => {
+    const panel = $('kitcard'), pt = pointer(panel);
+    const DR = "Hi Dr. Martinez,\n\nAs promised, attached is the calibration data from Tuesday's bench session and a revised quote with the extended 3-year warranty.\n\nBest,\nSam";
+    async function fill(bar, ms){ const st = performance.now(); await new Promise(res => (function f(now){ const k = reduce ? 1 : Math.min(1, (now - st)/ms); bar.style.width = (k*100) + '%'; k < 1 ? requestAnimationFrame(f) : res(); })(st)); }
+    live(panel, async () => {
+      ['kL1','kL2','kL3'].forEach(id => $(id).classList.remove('done'));
+      $('kB1').style.width = $('kB2').style.width = '0';
+      $('kS1').textContent = 'Kit · reading the thread…'; $('kS2').textContent = 'Kit · waiting'; $('kS3').textContent = 'Suggested handoff · Mark';
+      $('kDraft').classList.remove('on'); $('kText').textContent = ''; $('kStat').textContent = '3 steps left';
+      $('kHand').outerHTML = '<span class="chip" id="kHand">Hand off</span>';
+      await sleep(600);
+      await fill($('kB1'), 1600); $('kS1').textContent = 'Kit · drafting from the thread + price book v12';
+      $('kDraft').classList.add('on'); await sleep(400);
+      const kt = $('kText');
+      for (let i = 1; i <= DR.length; i += reduce ? DR.length : 2){ kt.innerHTML = esc(DR.slice(0, i)) + '<span class="car"></span>'; await sleep(16); }
+      kt.textContent = DR; $('kS1').textContent = 'Draft ready · review';
+      pt.show(); await sleep(300); await pt.move($('kApprove')); await pt.click($('kApprove')); beat('send');
+      $('kDraft').classList.remove('on'); $('kL1').classList.add('done'); $('kS1').textContent = 'Sent Wed 4:12pm · tracking reply'; $('kStat').textContent = '2 steps left';
+      $('kS2').textContent = 'Kit · mapping 6 fields…'; await fill($('kB2'), 1400);
+      $('kL2').classList.add('done'); $('kS2').textContent = 'Logged to HubSpot · you approved'; $('kStat').textContent = '1 step left';
+      await sleep(500);
+      await pt.move($('kHand')); await pt.click($('kHand'));
+      $('kHand').outerHTML = '<span class="handed" id="kHand"><b>MK</b>Mark</span>'; $('kS3').textContent = 'Handed to Mark · tracking as waiting-on';
+      $('kStat').textContent = 'All steps moving';
+      await sleep(1600); pt.hide(); await sleep(1400);
+    });
+  })();
+
+  // 3 · waiting on: nudge, reply arrives, row clears, next one slides in; visitors can nudge too
+  (() => {
+    const panel = $('woo'), list = $('wList'), pt = pointer(panel);
+    const ROWS = [
+      ['PR','#e5e7eb','Confirm 780 nm module firmware','Priya · Engineering · asked Mon','a','2 days · nudge?','Priya: "Yes, it ships with the Q1 firmware."'],
+      ['EM','#dbeafe','Bench results for the eval report','Dr. Martinez · Spectra · asked Thu','r','6 days · nudge?','Dr. Martinez sent bench_results.pdf'],
+      ['MK','#fde68a','Warranty pricing sign-off','Mark · Finance · asked today','g','on track',''],
+      ['JL','#e9d5ff','Signed NDA back from Helix legal','J. Lee · Helix Photonics · asked Tue','a','3 days · nudge?','J. Lee: "Signed copy attached."'],
+      ['AN','#cffafe','Pilot results from Quanta Labs','Ana · Quanta · asked yesterday','a','1 day · nudge?','Ana shared pilot_week2.xlsx'],
+    ];
+    const row = i => { const r = ROWS[i]; return `<div class="wr" data-i="${i}"><span class="pp" style="background:${r[1]}">${r[0]}</span><span><b>${r[2]}</b><small>${r[3]}</small></span>${r[6] ? `<button type="button" class="age ${r[4]}">${r[5]}</button>` : `<span class="age ${r[4]}">${r[5]}</span>`}</div>`; };
+    let order = [0,1,2,3];
+    const render = () => { list.innerHTML = order.map(row).join(''); $('wCount').textContent = order.length + ' open'; };
+    async function nudge(btn){
+      beat('nudge');
+      const wr = btn.closest('.wr'), i = +wr.dataset.i, r = ROWS[i];
+      btn.className = 'age g'; btn.textContent = 'Nudged'; btn.disabled = true;
+      await sleep(1300);
+      wr.classList.add('ok'); wr.querySelector('small').insertAdjacentHTML('afterend', `<span class="reply">${esc(r[6])}</span>`);
+      btn.textContent = 'done';
+      await sleep(1600);
+      wr.classList.add('leave'); await sleep(550);
+      order = order.filter(k => k !== i);
+      const next = [0,1,2,3,4].find(k => !order.includes(k) && k !== i);
+      if (next !== undefined) order.push(next);
+      render();
+      const last = list.lastElementChild;
+      if (last){ last.classList.add('enter'); requestAnimationFrame(() => requestAnimationFrame(() => last.classList.remove('enter'))); }
+    }
+    list.addEventListener('click', e => { const b = e.target.closest('button.age'); if (b && !b.disabled) nudge(b); });
+    render();
+    live(panel, async () => {
+      if (!list.querySelector('button.age:not([disabled])')){ order = [0,1,2,3]; render(); }
+      await sleep(900);
+      const b = list.querySelector('button.age:not([disabled])'); if (!b) return;
+      pt.show(); await pt.move(b); await pt.click(b); const n = nudge(b);
+      await sleep(700); pt.hide(); await n; await sleep(1600);
+    });
+  })();
+
+  // 4 · trust: the switches that matter refuse to flip, and say why
+  (() => {
+    async function trySwitch(t){
+      if (t._busy) return; t._busy = true;
+      const msg = t.closest('.tcell').querySelector('.lockmsg'), was = t.classList.contains('on');
+      t.classList.toggle('on', !was); t.setAttribute('aria-checked', String(!was));
+      await sleep(320);
+      t.classList.toggle('on', was); t.setAttribute('aria-checked', String(was));
+      t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+      msg.textContent = t.dataset.lock; msg.classList.add('on');
+      clearTimeout(t._h); t._h = setTimeout(() => msg.classList.remove('on'), 3200);
+      t._busy = false;
+    }
+    document.querySelectorAll('.tg2').forEach(t => t.addEventListener('click', () => trySwitch(t)));
+    const t = $('swSend').querySelector('.tg2'), cell = t.closest('.tcell'), pt = pointer(cell);
+    live(cell, async () => {
+      await sleep(700);
+      pt.show(); await pt.move(t); await pt.click(t); await trySwitch(t);
+      await sleep(1600); pt.hide(); await sleep(4200);
+    });
+  })();
+
+
+  // 5 · chrome extension: email arrives, Togi reads it, you accept, it lands on the dashboard
+  (() => {
+    const fitEl = $('xfit'), inner = $('xin');
+    const scaleX = () => { const s = Math.min(1, fitEl.clientWidth/1160); inner.style.transform = `scale(${s})`; fitEl.style.height = (700*s) + 'px'; };
+    addEventListener('resize', scaleX); scaleX();
+    const pt = pointer(inner);
+    const steps = [...document.querySelectorAll('#xSteps button')];
+    const step = i => steps.forEach((b, j) => b.classList.toggle('on', j === i));
+    const gMain = $('gMain'), gNew = $('gNew'), side = $('xSide'), c1 = $('xC1'), c2 = $('xC2'), fly = $('xFly'), rowsEl = $('mRows');
+    const BASE_ROWS = rowsEl.innerHTML;
+    // local (unscaled) box of an element inside the scene
+    const box = el => { const r = el.getBoundingClientRect(), h = inner.getBoundingClientRect(), s = h.width/1160; return {x:(r.left - h.left)/s, y:(r.top - h.top)/s, w:r.width/s, h:r.height/s}; };
+    live(fitEl, async () => {
+      // reset
+      gMain.classList.remove('opened'); gNew.classList.add('hidden'); gNew.classList.remove('arrive', 'hov');
+      [c1, c2].forEach(c => c.classList.remove('on', 'gone')); $('xDone').classList.remove('on');
+      $('xStrip').classList.remove('on'); $('xNote').textContent = 'Open an email'; $('xMark').classList.remove('on');
+      $('xBadge').textContent = '2'; $('xInboxN').textContent = '12'; $('xIco').classList.remove('lit');
+      rowsEl.innerHTML = BASE_ROWS; $('mSync').textContent = 'synced'; $('mSync').classList.remove('busy');
+      step(-1); await sleep(700);
+
+      // 1 · a new email lands
+      step(0);
+      gNew.classList.remove('hidden'); gNew.classList.add('arrive'); $('xInboxN').textContent = '13';
+      await sleep(900);
+      pt.show(); await pt.move(gNew, -120, 0); gNew.classList.add('hov'); await sleep(350);
+      await pt.click(gNew);
+
+      // 2 · opened; the extension reads the thread
+      step(1);
+      gMain.classList.add('opened'); $('xNote').textContent = '1 thread'; $('xStrip').classList.add('on');
+      await pt.move($('xMark'), 60, 30); await sleep(1100);
+      $('xMark').classList.add('on'); await sleep(700);
+
+      // 3 · suggestions appear: one for you, one you're waiting on
+      step(2);
+      $('xStrip').classList.remove('on'); $('xNote').textContent = '2 found in this thread';
+      c1.classList.add('on'); await sleep(350); c2.classList.add('on');
+      $('xBadge').textContent = '3'; $('xBadge').classList.add('bump'); $('xIco').classList.add('lit');
+      setTimeout(() => $('xBadge').classList.remove('bump'), 300);
+      await sleep(1300);
+
+      // 4 · accept
+      step(3);
+      await pt.move($('xAccept')); await pt.click($('xAccept')); beat('accept');
+      await pt.move($('xTrack')); await pt.click($('xTrack'));
+      $('xTrack').textContent = 'Tracking';
+
+      // 5 · the card flies to the dashboard and takes #1
+      step(4);
+      const a = box(c1.querySelector('.ti')), dash = box(rowsEl);
+      fly.textContent = 'Send updated spec sheet (780 nm)';
+      fly.style.opacity = '1'; fly.style.transform = `translate(${a.x - 12}px,${a.y - 9}px)`;
+      c1.classList.add('gone'); $('mSync').textContent = 'syncing'; $('mSync').classList.add('busy');
+      pt.hide();
+      await new Promise(res => {
+        const st = performance.now(), ms = reduce ? 1 : 1100, x0 = a.x - 12, y0 = a.y - 9, x1 = dash.x, y1 = dash.y - 4;
+        const cx = (x0 + x1)/2 + 60, cy = Math.min(y0, y1) - 120;
+        (function f(now){
+          const k = Math.min(1, Math.max(0, (now - st)/ms)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+          const x = (1-e)*(1-e)*x0 + 2*(1-e)*e*cx + e*e*x1, y = (1-e)*(1-e)*y0 + 2*(1-e)*e*cy + e*e*y1;
+          fly.style.transform = `translate(${x}px,${y}px) scale(${1 + .06*Math.sin(e*Math.PI)})`;
+          k < 1 ? requestAnimationFrame(f) : res();
+        })(st);
+      });
+      rowsEl.insertAdjacentHTML('afterbegin', '<div class="mr fresh" style="--bar:var(--a-red)"><b>Send updated spec sheet (780 nm)</b><span>$180K</span><em class="r">Wed</em></div>');
+      rowsEl.firstElementChild.animate([{opacity:0, transform:'scale(.97)'},{opacity:1, transform:'none'}], {duration:350, easing:'cubic-bezier(.2,.8,.2,1)'});
+      fly.style.opacity = '0';
+      $('mSync').textContent = 'synced'; $('mSync').classList.remove('busy');
+      $('xDone').classList.add('on');
+      await sleep(3200);
+    });
+  })();
+
+  steps.forEach((b, i) => b.addEventListener('click', () => { /* restart the loop; steps are a guide, not a scrubber */ demo(); }));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(demo, reduce ? 0 : 700));
+})();
+</script>
+
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const set = (t, save) => { root.dataset.theme = t; if (save) try { localStorage.setItem('togi-theme', t); } catch (e) {} dispatchEvent(new Event('togi:theme')); };
+  document.getElementById('theme').addEventListener('click', () => set(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { let s = null; try { s = localStorage.getItem('togi-theme'); } catch (x) {} if (!s) set(e.matches ? 'dark' : 'light'); });
+})();
+</script>
+<script>
+/* Coded background: envelopes open into checked task cards. One rAF loop, scroll-driven with a slow idle drift. */
+(() => {
+  const root = document.documentElement, cv = document.getElementById('bgc'), cx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let W = 0, H = 0, dpr = 1, col = {}, sy = scrollY, lastSy = scrollY, vel = 0, t0 = performance.now(), last = t0, cur = null, beats = [];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a)*k;
+  const ease = k => k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
+  const back = k => { const c = 1.6; return 1 + (c + 1)*Math.pow(k - 1, 3) + c*Math.pow(k - 1, 2); };
+  const maxScroll = () => Math.max(1, root.scrollHeight - innerHeight);
+  const docY = el => el.getBoundingClientRect().top + scrollY;
+  function colors(){ const s = getComputedStyle(root); col = {line:s.getPropertyValue('--bg-line').trim(), fill:s.getPropertyValue('--bg-fill').trim(), vi:s.getPropertyValue('--bg-violet').trim(), viFill:s.getPropertyValue('--bg-violet-fill').trim(), ink3:s.getPropertyValue('--ink-3').trim()}; }
+  function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const rng = s => () => (s = (s*16807) % 2147483647, (s - 1)/2147483646);
+
+  /* ---------- shared: a story clock (idle 1x, scroll speeds it up, a demo beat kicks it) and the side gutters ---------- */
+  const clock = () => { let T = 0, boost = 0; return {
+    step(dt){ boost = Math.max(0, boost - dt*2); if (!reduce) T += dt*(1 + Math.min(3, Math.abs(vel)/500) + boost); return T; },
+    kick(){ boost = 3; }, set(v){ T = v; }, get(){ return T; } }; };
+  const cols = () => W >= 900 ? [{x0:W*.025, w:W*.13, a:1}, {x0:W*.845, w:W*.13, a:1}] : [{x0:W*.58, w:W*.38, a:.55}];
+  const gut = c => { const w = document.querySelector('.wrap'), r = w ? w.getBoundingClientRect() : {left:W*.1}; return Math.max(c.w*.6, W >= 900 ? r.left - W*.025 + 40 : c.w); };
+  const edge = y => clamp(Math.min(y, H - y)/120, 0, 1);
+  function poly(P, f){ // stroke a polyline up to fraction f of its length
+    let L = 0; const seg = []; for (let i = 1; i < P.length; i++){ const d = Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]); seg.push(d); L += d; }
+    let left = L*f; cx.beginPath(); cx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length && left > 0; i++){ const k = Math.min(1, left/seg[i-1]); cx.lineTo(lerp(P[i-1][0], P[i][0], k), lerp(P[i-1][1], P[i][1], k)); left -= seg[i-1]; }
+    cx.stroke();
+  }
+  const tick = (x, y, f) => { if (f > 0) poly([[x, y], [x + 3, y + 3], [x + 8, y - 3.5]], f); };
+  const rr = (x, y, w, h, r) => { cx.beginPath(); cx.roundRect(x, y, w, h, r); };
+  // draw fn(color, alpha) in violet while live, crossfading to ink once it is done
+  const twoTone = (live, fn) => { if (live < 1) fn(col.line, (1 - live)*2); if (live > 0) fn(col.vi, live); };
+
+  /* ---------- 3 · Envelope: envelopes rise through the gutters; at mid-screen one opens, becomes a task card, gets checked ---------- */
+  const envelope = (() => {
+    const C = clock(), SP = 300, SPEED = 14;
+    return {
+      mount(){ C.set(reduce ? 9 : 0); }, unmount(){ cx.clearRect(0, 0, W, H); }, resize(){},
+      frame(t, dt){
+        const T = C.step(dt), cs = cols(); cx.clearRect(0, 0, W, H); cx.lineJoin = 'round'; cx.lineCap = 'round';
+        cs.forEach((c, ci) => {
+          const base = H + 60 - ((T*SPEED + ci*SP*.5) % SP), mx = cs.length > 1 ? W*(ci ? .955 : .045) : c.x0 + c.w*.7; // desktop: centred in the outer margin, clear of the text column
+          for (let y = base; y > -80; y -= SP){
+            const a = c.a*edge(y); if (a <= 0) continue;
+            const p = clamp((H*.7 - y)/(H*.36), 0, 1), f = ease(clamp(p/.3, 0, 1)), m = ease(clamp((p - .3)/.3, 0, 1));
+            const w = lerp(46, 72, m), h = 30, l = mx - w/2, top = y - h/2;
+            cx.globalAlpha = a; cx.strokeStyle = col.line; cx.lineWidth = 1.3;
+            rr(l, top, w, h, lerp(2, 6, m)); cx.stroke();
+            if (m < 1){ cx.globalAlpha = a*(1 - m); cx.beginPath(); cx.moveTo(l, top); cx.lineTo(mx, top + 15 - 27*f); cx.lineTo(l + w, top); cx.stroke(); }
+            if (m > 0){ cx.globalAlpha = a*m*.75; cx.fillStyle = col.line; rr(l + 22, top + 9, w*.48, 4, 2); cx.fill(); rr(l + 22, top + 18, w*.3, 4, 2); cx.fill(); }
+            const bA = clamp((p - .55)/.15, 0, 1), live = 1 - clamp((H*.3 - y)/120, 0, 1);
+            if (bA > 0){
+              cx.globalAlpha = a*bA; cx.lineWidth = 1.2; rr(l + 7, top + 10, 9, 9, 2.5); cx.stroke();
+              twoTone(live, (cc, al) => { cx.strokeStyle = cc; cx.globalAlpha = a*al; cx.lineWidth = 1.6; tick(l + 7.5, top + 14.5, clamp((p - .75)/.2, 0, 1)); });
+            }
+          }
+        });
+        cx.globalAlpha = 1;
+      },
+      beat(){ C.kick(); }
+    };
+  })();
+
+  /* ---------- engine ---------- */
+  cur = envelope;
+  addEventListener('togi:beat', e => cur && cur.beat(e.detail.kind, (performance.now() - t0)/1000));
+  addEventListener('togi:theme', colors);
+  let rt; addEventListener('resize', () => { size(); clearTimeout(rt); rt = setTimeout(() => cur && cur.resize(), 120); });
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => cur && cur.resize(), 160); }).observe(document.body);
+  function loop(now){
+    const dt = clamp((now - last)/1000, 0, .05); last = now; // rAF stamp can precede t0: keep dt >= 0
+    sy = reduce ? scrollY : lerp(sy, scrollY, 1 - Math.pow(.0004, dt));
+    vel = lerp(vel, (scrollY - lastSy)/Math.max(dt, .001), .2); lastSy = scrollY;
+    cur && cur.frame((now - t0)/1000, dt);
+    if (!reduce) requestAnimationFrame(loop);
+  }
+  colors(); size(); cur.mount();
+  if (reduce){ addEventListener('scroll', () => requestAnimationFrame(loop), {passive:true}); }
+  requestAnimationFrame(loop);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => cur && cur.resize());
+})();
+
+</script>
+</body>
+</html>

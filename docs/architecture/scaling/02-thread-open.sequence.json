@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Gmail Thread Open: Request Fan-out",
+    "quality_profile": "showcase",
+    "viewBox": [
+      960,
+      860
+    ],
+    "column_fit": "spread",
+    "views": [
+      {
+        "id": "one-request",
+        "label": "One request anatomy",
+        "focus": [
+          "ext",
+          "nginx",
+          "api",
+          "pg"
+        ],
+        "note": "Every authenticated call pays nginx rate check, in-memory slowapi check, a SELECT users lookup, then the endpoint's own queries."
+      },
+      {
+        "id": "fan-out",
+        "label": "5-way fan-out per open",
+        "focus": [
+          "ext",
+          "api",
+          "pg"
+        ],
+        "note": "Sidebar.tsx:177-182 fires 4 GETs in Promise.all plus a 5th pending-actions call at :206-218. About 30 DB round-trips per thread open."
+      },
+      {
+        "id": "badge-poll",
+        "label": "Badge poll",
+        "focus": [
+          "ext",
+          "api",
+          "pg"
+        ],
+        "note": "service-worker.ts:301-309 polls pending-actions every minute per install, forever, even with Gmail closed."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Sales user",
+      "sublabel": "in Gmail"
+    },
+    {
+      "id": "ext",
+      "type": "frontend",
+      "label": "Extension",
+      "sublabel": "Sidebar + service worker"
+    },
+    {
+      "id": "nginx",
+      "type": "security",
+      "label": "nginx",
+      "sublabel": "30r/s per IP"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI",
+      "sublabel": "uvicorn x2"
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "pool 10+20"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 388,
+      "label": "First GET of the burst"
+    },
+    {
+      "from": 412,
+      "to": 608,
+      "label": "Four more GETs, same shape"
+    },
+    {
+      "from": 632,
+      "to": 732,
+      "label": "Badge poll, every minute"
+    }
+  ],
+  "messages": [
+    {
+      "id": "open-thread",
+      "from": "user",
+      "to": "ext",
+      "y": 182,
+      "label": "open thread"
+    },
+    {
+      "id": "get-contextual",
+      "from": "ext",
+      "to": "nginx",
+      "y": 214,
+      "label": "GET /api/gmail/contextual-commitments",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rate-checks",
+      "from": "nginx",
+      "to": "api",
+      "y": 246,
+      "label": "limit_req ok, then slowapi 60/min per IP (in-memory)",
+      "variant": "security"
+    },
+    {
+      "id": "auth-lookup",
+      "from": "api",
+      "to": "pg",
+      "y": 278,
+      "label": "SELECT users WHERE id = jwt.userId",
+      "variant": "security"
+    },
+    {
+      "id": "endpoint-queries",
+      "from": "api",
+      "to": "pg",
+      "y": 310,
+      "label": "6 batched queries (gmail.py:178-235)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rows-1",
+      "from": "pg",
+      "to": "api",
+      "y": 342,
+      "label": "rows",
+      "variant": "return"
+    },
+    {
+      "id": "resp-1",
+      "from": "api",
+      "to": "ext",
+      "y": 374,
+      "label": "200 JSON",
+      "variant": "return"
+    },
+    {
+      "id": "get-prompts",
+      "from": "ext",
+      "to": "api",
+      "y": 434,
+      "label": "GET completion-prompts: 1 + 5 queries",
+      "variant": "emphasis"
+    },
+    {
+      "id": "get-closure",
+      "from": "ext",
+      "to": "api",
+      "y": 466,
+      "label": "GET counterparty-closure/pending: 1 + 2 + N",
+      "variant": "emphasis"
+    },
+    {
+      "id": "get-drafts",
+      "from": "ext",
+      "to": "api",
+      "y": 498,
+      "label": "GET counterparty-followup/pending-drafts: 1 + 1 + N",
+      "variant": "emphasis"
+    },
+    {
+      "id": "get-pending",
+      "from": "ext",
+      "to": "api",
+      "y": 530,
+      "label": "GET pending-actions: 1 + 8 (duplicates badge poll)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "more-queries",
+      "from": "api",
+      "to": "pg",
+      "y": 562,
+      "label": "~24 more round-trips, event loop blocked",
+      "variant": "emphasis"
+    },
+    {
+      "id": "resp-2",
+      "from": "api",
+      "to": "ext",
+      "y": 594,
+      "label": "4 x 200 JSON",
+      "variant": "return"
+    },
+    {
+      "id": "poll",
+      "from": "ext",
+      "to": "api",
+      "y": 654,
+      "label": "GET pending-actions (chrome.alarms, every minute)",
+      "variant": "dashed"
+    },
+    {
+      "id": "poll-queries",
+      "from": "api",
+      "to": "pg",
+      "y": 686,
+      "label": "1 + 8 queries"
+    },
+    {
+      "id": "poll-resp",
+      "from": "api",
+      "to": "ext",
+      "y": 718,
+      "label": "200, badge count",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "ext",
+      "from": 208,
+      "to": 380,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 246,
+      "to": 380,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 272,
+      "to": 348,
+      "type": "database"
+    },
+    {
+      "participant": "ext",
+      "from": 428,
+      "to": 600,
+      "type": "frontend"
+    },
+    {
+      "participant": "api",
+      "from": 434,
+      "to": 600,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 556,
+      "to": 574,
+      "type": "database"
+    },
+    {
+      "participant": "api",
+      "from": 654,
+      "to": 724,
+      "type": "backend"
+    },
+    {
+      "participant": "pg",
+      "from": 680,
+      "to": 698,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Per thread open",
+      "items": [
+        "5 requests, each JWT decode + SELECT users (auth.py:220)",
+        "~30 Postgres round-trips, all sync inside async def"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "At 100 users (60 active)",
+      "items": [
+        "Thread opens: 150 req/min, ~4,500 queries/min",
+        "Badge poll: 100 req/min even with Gmail closed"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fails first",
+      "items": [
+        "Per-IP limiter: one office NAT burns 60/min on polls",
+        "2 blocking workers: bursts queue, 503 storm seen before"
+      ]
+    }
+  ]
+}

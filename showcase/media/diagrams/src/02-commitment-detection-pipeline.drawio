@@ -1,0 +1,117 @@
+<mxfile host="65bd71144e">
+    <diagram name="Commitment Detection" id="detection">
+        <mxGraphModel dx="1082" dy="812" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1300" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="Commitment Detection Pipeline (spec v2.1 final · prompt v2.2)" style="fontColor=#000000;text;html=1;fontSize=16;fontStyle=1;align=left;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="10" width="600" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="Inbound artifact: email / meeting transcript / (V2: chat msg)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="50" width="340" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="LAYER 1 — KILL FILTER (deterministic code, no LLM)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;dashed=1;fillColor=none;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="130" width="680" height="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="Sequential rules, first match wins:&lt;br&gt;1. User ignore list (highest priority)&lt;br&gt;2. Unsubscribe link + external domain&lt;br&gt;3. Marketing / bulk headers (List-Unsubscribe, DKIM mismatch)&lt;br&gt;4. Bulk send (50+) from non-org sender&lt;br&gt;5. Automated notification — kill unless deadline + action&lt;br&gt;6. Unknown domain + no CRM match" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="165" width="390" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="killed?" style="fontColor=#000000;rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+                    <mxGeometry x="590" y="175" width="150" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="Discard (or index as context event)&lt;br&gt;kills 40-60% of inbound volume" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="575" y="300" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="3" target="11" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="11" target="12" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="yes" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="12" target="13" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="LAYER 2 — LLM THREE-GATE TEST (all gates must pass)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;dashed=1;fillColor=none;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="430" width="680" height="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="GATE 1 — ACTION&lt;br&gt;strong / weak signal lists" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="475" width="180" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="GATE 2 — ACTOR&lt;br&gt;user / sender / group / ambiguous / 3rd-party&lt;br&gt;channel ≤10: passes w/ group_context · &amp;gt;10: needs mention" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="355" y="475" width="215" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="GATE 3 — TEMPORAL&lt;br&gt;explicit deadline / relative urgency / standing expectation" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="595" y="475" width="185" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="ANTI-COMMITMENT OVERRIDE (post-gates):&lt;br&gt;FYI / 'no action needed' suppresses — unless direct ask co-present;&lt;br&gt;3rd-party ↔ 3rd-party with user only CC'd ≠ user commitment;&lt;br&gt;temporal qualifiers ('yet', 'for now') weaken override" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="605" width="380" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="Per-gate confidence (H/M/L);&lt;br&gt;composite = LOWEST gate.&lt;br&gt;Metadata only — never blocks detection." style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="560" y="605" width="220" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="no — proceed" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" parent="1" source="12" target="21" edge="1">
+                    <mxGeometry x="-0.0164" y="-45" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="27" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="21" target="22" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="22" target="23" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="23" target="24" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" value="LAYER 3 — POST-PROCESSING (code)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;dashed=1;fillColor=none;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="800" width="680" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" value="Third-party filter&lt;br&gt;(vs deal graph)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="845" width="170" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" value="Granularity:&lt;br&gt;merge sub-actions of one deliverable;&lt;br&gt;split distinct deliverables / timelines" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="345" y="845" width="230" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="Dedup" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="600" y="845" width="100" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="34" value="Create commitment: status = proposed · persistent ID (all later touchpoints = events on this ID) · 'detected' event logged · auto-contextualize vs deal/project graph" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="950" width="550" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="24" target="31" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="36" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="31" target="32" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="37" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="32" target="33" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="38" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="33" target="34" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="40" value="Output classes: user_commitment · counterparty_commitment · context_event · deferred_intent&lt;br&gt;(9 types: standard, response, received, dependency, closure_event, conditional, constraint, meeting_prep, follow_up_pending)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="1070" width="470" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="41" value="Flags: ownership_ambiguity · low_specificity · group_context · agent_context · misdirected" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="620" y="1070" width="260" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="42" value="Suggested commitment card → Gmail overlay (accept / dismiss / edit — all logged as training signal)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="1" vertex="1">
+                    <mxGeometry x="120" y="1185" width="470" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="43" value="Cost: ~40-60 LLM calls/user/day.&lt;br&gt;Known UX issue: 5-10s latency vs user navigating away." style="fontColor=#000000;text;html=1;fontSize=11;fontStyle=2;" parent="1" vertex="1">
+                    <mxGeometry x="620" y="1185" width="270" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="44" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="34" target="40" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="45" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" parent="1" source="40" target="42" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="46" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" parent="1" source="34" target="41" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

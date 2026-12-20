@@ -1,0 +1,35 @@
+{
+  "source": "Production Postgres, read-only session, aggregates only. Pulled 2026-12-16.",
+  "note": "User A and User B are the two pilot users (daily users from the founding team). Test and signup-only accounts excluded from per-user rows; global rows include all accounts (test accounts contribute ~110 commitments).",
+  "period": {"first_detection": "2026-04-19", "last_detection": "2026-11-20"},
+  "users": {
+    "user_a": {"commitments_detected": 1791, "accepted": 124, "dismissed": 1404, "completed": 328, "auto_closed": 92, "inbox_emails_scanned": 3387, "sent_emails_scanned": 412, "meetings_processed": 712, "feedback_events": 299, "days_with_detections": 156},
+    "user_b": {"commitments_detected": 1807, "accepted": 210, "dismissed": 1538, "completed": 210, "auto_closed": 38, "inbox_emails_scanned": 270, "sent_emails_scanned": 3988, "meetings_processed": 1137, "feedback_events": 274, "days_with_detections": 127}
+  },
+  "global": {
+    "commitments_total": 3711,
+    "commitment_status": {"dismissed": 3010, "completed": 566, "pending": 66, "detected": 57, "stale_pending_validation": 12},
+    "commitment_direction": {"received": 2259, "made": 1452},
+    "closure_channel": {"task_cascade": 185, "outbound_match": 141, "inbound_signal_match": 110, "counterparty_eval": 64, "manual": 58, "inbound_implicit": 5, "user_action": 4},
+    "emails_processed": 8375,
+    "kill_filter": {"passed": 2621, "filtered": 1180, "not_recorded": 4574},
+    "meetings_processed": 1850,
+    "median_detection_to_accept_minutes": 4.0,
+    "feedback_by_type": {"dismiss": 308, "confirm": 96, "false_negative": 82, "edit": 81, "manual_ui": 9, "manual_backend": 6, "reject": 4, "undo": 1},
+    "db_size_mb": 194
+  },
+  "llm": {
+    "models": {"gemini-2.5-flash": 14472, "gemini-2.5-flash-lite": 312, "unrecorded": 576},
+    "by_call_site": [
+      {"call_site": "detect_commitments", "calls": 6941, "prompt_tokens": 40626558, "response_tokens": 1547855, "avg_latency_ms": 2052, "success_pct": 95.5},
+      {"call_site": "score_commitment", "calls": 2432, "prompt_tokens": 1162582, "response_tokens": 241442, "avg_latency_ms": 3102, "success_pct": 97.2},
+      {"call_site": "detect_completion", "calls": 1436, "prompt_tokens": 2980461, "response_tokens": 94860, "avg_latency_ms": 890, "success_pct": 96.2},
+      {"call_site": "counterparty_evaluator.coverage_gate", "calls": 1387, "prompt_tokens": 1314656, "response_tokens": 118656, "avg_latency_ms": 900, "success_pct": 95.0},
+      {"call_site": "architecture_classifier", "calls": 1142, "prompt_tokens": 1963952, "response_tokens": 97263, "avg_latency_ms": 865, "success_pct": 99.9},
+      {"call_site": "score_commitment.counterparty", "calls": 921, "prompt_tokens": 635636, "response_tokens": 95957, "avg_latency_ms": 1051, "success_pct": 96.4},
+      {"call_site": "counterparty_evaluator.per_record", "calls": 567, "prompt_tokens": 1071903, "response_tokens": 114952, "avg_latency_ms": 1404, "success_pct": 97.5},
+      {"call_site": "counterparty_evaluator.responsibility_gate", "calls": 534, "prompt_tokens": 916929, "response_tokens": 59548, "avg_latency_ms": 993, "success_pct": 96.1}
+    ],
+    "detection_prompt_versions_shipped": ["detect_v2", "detect_v2_2_identity", "detect_v2_3_spam_guard", "detect_v2_3_orgchart", "detect_v2_4_orgchart", "detect_v2_5_outbound_question", "detect_v2_6_1_woo_fixes", "detect_v2_8_why", "detect_v2_9_ownership", "detect_v2_10_depkeys_ownership"]
+  }
+}

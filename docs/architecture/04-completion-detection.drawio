@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Completion Detection" id="completion">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1250" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Commitment Completion Detection (3 parallel channels, evaluated continuously until closed)" style="fontColor=#000000;text;html=1;fontSize=16;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="15" width="900" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Open user commitment&lt;br&gt;Scope (Jul 2026): in-thread → suggested + accepted · out-of-thread → accepted only" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="380" y="60" width="420" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="CHANNEL 1 — Explicit user action&lt;br&gt;manual complete button&lt;br&gt;100% precision, zero latency&lt;br&gt;(ships first, independently)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="60" y="180" width="320" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="CHANNEL 2 — Outbound signal match&lt;br&gt;user's SENT email fulfills commitment&lt;br&gt;HARD GATE: recipient = counterparty (entity resolution)&lt;br&gt;classifier: confidence + reasoning + coverage (full/partial/none)&lt;br&gt;multi-commitment tiebreak margin" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="430" y="180" width="360" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="CHANNEL 3 — Implicit inbound closure&lt;br&gt;counterparty's reply implies fulfillment&lt;br&gt;HARD GATE: sender = counterparty" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="840" y="180" width="330" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="3" target="4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="8" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="3" target="5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="9" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="3" target="6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="10" value="confidence?" style="fontColor=#000000;rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="530" y="340" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="5" target="10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="12" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" source="6" target="10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="13" value="AUTO-CLOSE&lt;br&gt;+ 24h undo window" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="480" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="Confirm prompt&lt;br&gt;(user verifies)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="490" y="480" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="No surfacing&lt;br&gt;(logged only)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="860" y="480" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="always" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="4" target="13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="17" value="high" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="10" target="13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="18" value="medium" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="10" target="14" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="19" value="low" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;" edge="1" source="10" target="15" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="20" value="UNDO → revert to open · permanently suppress this artifact-commitment pair from re-detection (labeled negative training example) · undo asks 'why' (feedback)" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="120" y="590" width="330" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="PARTIAL coverage → suppress auto-close · prompt user for remaining deliverables · spawn remainder · generates training example" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="490" y="590" width="330" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="Edge cases:&lt;br&gt;• 'working on it' = symbolic compliance — never closes&lt;br&gt;• vague commitments → lowered thresholds&lt;br&gt;• phone / WhatsApp fulfillment → manual only, no aging prompts&lt;br&gt;• low-confidence (~68%) → attach as suggestion on original task, not standalone" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="590" width="330" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" source="13" target="20" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="24" value="partial" style="fontColor=#000000;edgeStyle=orthogonalEdgeStyle;html=1;fontSize=10;dashed=1;" edge="1" source="5" target="21" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="440" y="330"/><mxPoint x="440" y="560"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="Event log: EVERY channel firing logged (fired or not) · 3 timestamps per closure: action / detection / verification · medium-confidence near-misses prioritized for fine-tuning · golden set 50-100 hand-labeled examples per channel pre-launch" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="120" y="740" width="700" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="Targets: auto-close precision ≥95% · recall ≥50% at launch · confirm acceptance ≥80%&lt;br&gt;Tuning: undo rate &amp;gt;5% → tighten thresholds · &amp;lt;1% → loosen&lt;br&gt;Observed (Jul 2026): ~70% accuracy" style="fontColor=#000000;rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="740" width="330" height="100" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
