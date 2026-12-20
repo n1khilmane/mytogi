@@ -8,7 +8,7 @@ python-socketio==5.16.2
 requests==2.33.0  # direct import in routes/integrations + hubspot_contacts (was transitive-only)
 
 # Database
-sqlalchemy==2.0.23
+sqlalchemy==2.1.10
 alembic==1.12.1
 psycopg2-binary==2.9.9
 pydantic[email]==2.13.4
