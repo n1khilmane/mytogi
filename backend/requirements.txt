@@ -22,7 +22,7 @@ python-multipart==0.0.33
 
 # Background Jobs
 celery==5.5.3
-redis==5.2.1
+redis==8.2.1
 
 # Google APIs
 google-api-python-client==2.108.0
