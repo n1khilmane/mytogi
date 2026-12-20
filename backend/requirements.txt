@@ -38,7 +38,7 @@ structlog==23.2.0
 tiktoken==0.5.2  # Token counting for snapshot budget
 
 # Security
-slowapi==0.1.9
+slowapi==0.1.10
 
 # Testing
 pytest==9.0.3
