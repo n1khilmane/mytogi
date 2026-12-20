@@ -1,0 +1,423 @@
+{
+ "_source": "Togi Commitment Architecture - Handoff Spec (7 Oct 2026). verified=true: worked examples; false: candidate examples (not yet verified by Jordan).",
+ "cases": [
+  {
+   "id": "W1-optisupply-terms",
+   "verified": true,
+   "input": {
+    "sender": "Purchasing Manager <purchasing@optics-supply.example>",
+    "holder": "Jordan <jordan@lumen.test> team Management",
+    "owed_to": "Purchasing Manager <purchasing@optics-supply.example> external",
+    "holder_profile": "CEO\n- Partner relationships\n- Pricing",
+    "subject": "2027 purchasing plan",
+    "title": "We're finalizing our 2027 purchasing plan. Can you confirm TT20 unit pricing and lead times for next year, and whether t",
+    "source_text": "We're finalizing our 2027 purchasing plan. Can you confirm TT20 unit pricing and lead times for next year, and whether the volume tiers from the current agreement still apply? We need this by October 15.",
+    "context": "deal: OptiSupply",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Channel and Partnerships",
+    "subtype": "Agreements and terms",
+    "layer": "Execution",
+    "mode": "Decide",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W1-steffen-thresholds",
+   "verified": true,
+   "input": {
+    "sender": "Jordan <jordan@lumen.test>",
+    "holder": "Steffen <steffen@lumen.test> team Finance",
+    "owed_to": "Jordan <jordan@lumen.test>",
+    "holder_profile": "Finance controller",
+    "subject": "OptiSupply tiers",
+    "title": "Can you confirm the 2027 TT20 volume tier thresholds from the OptiSupply agreement by the 10th? I owe them an answer on th",
+    "source_text": "Can you confirm the 2027 TT20 volume tier thresholds from the OptiSupply agreement by the 10th? I owe them an answer on the 15th.",
+    "context": "deal: OptiSupply",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Channel and Partnerships",
+    "subtype": "Agreements and terms",
+    "layer": "Administration",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W2-framlab-quote",
+   "verified": true,
+   "input": {
+    "sender": "Dr. Meier <meier@fram-lab.de>",
+    "holder": "Jenna <jenna@lumen.test> team Sales",
+    "owed_to": "Dr. Meier <meier@fram-lab.de> external",
+    "holder_profile": "Technical Sales Engineer",
+    "subject": "Second setup",
+    "title": "We're adding a second setup and need a Photon Counter Ultra with two extra channels and the software license. Could you sen",
+    "source_text": "We're adding a second setup and need a Photon Counter Ultra with two extra channels and the software license. Could you send a quote? We'd like to place the order by the end of the month.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Quoting and pricing",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W2-planner-leadtime",
+   "verified": true,
+   "input": {
+    "sender": "Jenna <jenna@lumen.test>",
+    "holder": "Production planner <planner@lumen.test> team Production",
+    "owed_to": "Jenna <jenna@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Lead time",
+    "title": "Can you confirm lead time for an Ultra with the 2-channel expansion by Wednesday? I owe Fram Lab a quote Thursday.",
+    "source_text": "Can you confirm lead time for an Ultra with the 2-channel expansion by Wednesday? I owe Fram Lab a quote Thursday.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Quoting and pricing",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W3-price-match",
+   "verified": true,
+   "input": {
+    "sender": "Dr. Meier <meier@fram-lab.de>",
+    "holder": "Jenna <jenna@lumen.test> team Sales",
+    "owed_to": "Dr. Meier <meier@fram-lab.de> external",
+    "holder_profile": "(none)",
+    "subject": "Re: quote",
+    "title": "Thanks for the quote. We have a competing offer about 8% lower. Can you match it? Our purchasing committee meets Friday.",
+    "source_text": "Thanks for the quote. We have a competing offer about 8% lower. Can you match it? Our purchasing committee meets Friday.",
+    "context": "deal: Fram Lab – TT Ultra second setup",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Negotiation and closing",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W3-discount-approval",
+   "verified": true,
+   "input": {
+    "sender": "Jenna <jenna@lumen.test>",
+    "holder": "Jordan <jordan@lumen.test> team Management",
+    "owed_to": "Jenna <jenna@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Fram Lab discount",
+    "title": "Fram Lab will sign if we can do 8% off. Can you approve? Their committee meets Friday, so I need to answer by Thursday.",
+    "source_text": "Fram Lab will sign if we can do 8% off. Can you approve? Their committee meets Friday, so I need to answer by Thursday.",
+    "context": "deal: Fram Lab – TT Ultra second setup",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Negotiation and closing",
+    "layer": "Execution",
+    "mode": "Decide",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W3-authority-writeup",
+   "verified": true,
+   "input": {
+    "sender": "Jordan <jordan@lumen.test>",
+    "holder": "Jordan <jordan@lumen.test> team Management",
+    "owed_to": "Sales team",
+    "holder_profile": "(none)",
+    "subject": "Re: Fram Lab discount",
+    "title": "Approved. And going forward, anything under 10% on Photon Counter doesn't need my sign-off; I'll write that up for the team",
+    "source_text": "Approved. And going forward, anything under 10% on Photon Counter doesn't need my sign-off; I'll write that up for the team by Monday.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Quoting and pricing",
+    "layer": "Strategy",
+    "mode": "Build",
+    "initiative_type": "project"
+   }
+  },
+  {
+   "id": "W4-hubspot-update",
+   "verified": true,
+   "input": {
+    "sender": "Colin <colin@lumen.test>",
+    "holder": "Jenna <jenna@lumen.test> team Sales",
+    "owed_to": "Colin <colin@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Pipeline review prep",
+    "title": "Please update your deal stages and next steps in HubSpot by Wednesday 6pm so Thursday's pipeline review runs off clean d",
+    "source_text": "Please update your deal stages and next steps in HubSpot by Wednesday 6pm so Thursday's pipeline review runs off clean data.",
+    "context": "(none)",
+    "recurring": "yes, 6 earlier asks with the same subject"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Domain-wide",
+    "layer": "Design",
+    "mode": "Run",
+    "initiative_type": "operation"
+   }
+  },
+  {
+   "id": "W5-leadgrid-renewal",
+   "verified": true,
+   "input": {
+    "sender": "Leadgrid AM <am@leadgrid.example>",
+    "holder": "Colin <colin@lumen.test> team Sales Ops",
+    "owed_to": "Leadgrid AM <am@leadgrid.example> external",
+    "holder_profile": "Sales Ops: commercial tool stack",
+    "subject": "Renewal",
+    "title": "Your subscription renews on November 1. Quote attached at the same seat count. Let us know by October 15 if you want to ",
+    "source_text": "Your subscription renews on November 1. Quote attached at the same seat count. Let us know by October 15 if you want to change seats or terms; otherwise it auto-renews.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Commercial Operations",
+    "subtype": "Tools and vendors",
+    "layer": "Strategy",
+    "mode": "Decide",
+    "initiative_type": "project"
+   }
+  },
+  {
+   "id": "W6-app-note",
+   "verified": true,
+   "input": {
+    "sender": "Irina <irina@lumen.test>",
+    "holder": "Irina <irina@lumen.test> team Sales",
+    "owed_to": "Group lead <lead@mpg.de> external",
+    "holder_profile": "(none)",
+    "subject": "Thanks for today",
+    "title": "Thanks for today. I'll send you the OptiCat application note tomorrow, and a loaner unit schedule by Friday so you can pl",
+    "source_text": "Thanks for today. I'll send you the OptiCat application note tomorrow, and a loaner unit schedule by Friday so you can plan the trial.",
+    "context": "deal: Max Planck OptiCat trial",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Demos, trials and loaners",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "W6-loaner-availability",
+   "verified": true,
+   "input": {
+    "sender": "Irina <irina@lumen.test>",
+    "holder": "Demo-unit manager <demo@lumen.test> team Production",
+    "owed_to": "Irina <irina@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Loaner",
+    "title": "When is a OptiCat loaner free in November? It's for the Max Planck trial; I've promised them a schedule by Friday.",
+    "source_text": "When is a OptiCat loaner free in November? It's for the Max Planck trial; I've promised them a schedule by Friday.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Demos, trials and loaners",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "C2-partner-comarketing",
+   "verified": false,
+   "input": {
+    "sender": "You <me@lumen.test>",
+    "holder": "Marketing lead <mkt@lumen.test> team Marketing",
+    "owed_to": "Partner contact <p@partner.com> external",
+    "holder_profile": "(none)",
+    "subject": "Joint content",
+    "title": "Can you contact the partner about joint content? They're expecting we reach out.",
+    "source_text": "Can you contact the partner about joint content? They're expecting we reach out.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Channel and Partnerships",
+    "subtype": "Co-marketing",
+    "layer": "Execution",
+    "mode": "Build",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "C3-nrtl-recommendation",
+   "verified": false,
+   "input": {
+    "sender": "Michael <michael@lumen.test>",
+    "holder": "You <me@lumen.test> team Product",
+    "owed_to": "Michael <michael@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "NRTL",
+    "title": "Can you give me a recommendation on NRTL for OptiCat by Friday?",
+    "source_text": "Can you give me a recommendation on NRTL for OptiCat by Friday?",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Product Commercialization",
+    "subtype": "Launch readiness",
+    "layer": "Strategy",
+    "mode": "Build",
+    "initiative_type": "project"
+   }
+  },
+  {
+   "id": "C4-173-degrees",
+   "verified": false,
+   "input": {
+    "sender": "TSE <tse@lumen.test>",
+    "holder": "OCS product owner <po@lumen.test> team Product",
+    "owed_to": "TSE <tse@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Fram Lab question",
+    "title": "Does OptiCat measure at 173 degrees? Need to know before the customer commits.",
+    "source_text": "Does OptiCat measure at 173 degrees? Need to know before the customer commits.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Qualification",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "C5-appnote-review",
+   "verified": false,
+   "input": {
+    "sender": "Marketing lead <mkt@lumen.test>",
+    "holder": "TSE <tse@lumen.test> team Sales",
+    "owed_to": "Marketing lead <mkt@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "App note",
+    "title": "Could you review the OptiCat application note by Wednesday? It's going in the newsletter.",
+    "source_text": "Could you review the OptiCat application note by Wednesday? It's going in the newsletter.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Creation",
+    "subtype": "Content and search",
+    "layer": "Execution",
+    "mode": "Build",
+    "initiative_type": "project"
+   }
+  },
+  {
+   "id": "C9-join-call",
+   "verified": false,
+   "input": {
+    "sender": "Irina <irina@lumen.test>",
+    "holder": "You <me@lumen.test> team Sales",
+    "owed_to": "Irina <irina@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Max Planck call",
+    "title": "Can you join my Max Planck call Tuesday at 3?",
+    "source_text": "Can you join my Max Planck call Tuesday at 3?",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Opportunity Conversion",
+    "subtype": "Qualification",
+    "layer": "Execution",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "C11-reference-positions",
+   "verified": false,
+   "input": {
+    "sender": "Maya <maya@lumen.test>",
+    "holder": "You <me@lumen.test> team Sales",
+    "owed_to": "Maya <maya@lumen.test>",
+    "holder_profile": "(none)",
+    "subject": "Reference positions",
+    "title": "Can you review the reference positions document by end of next week?",
+    "source_text": "Can you review the reference positions document by end of next week?",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Commercial Operations",
+    "subtype": "Team and organization",
+    "layer": "People",
+    "mode": "Build",
+    "initiative_type": "project"
+   }
+  },
+  {
+   "id": "C14-partner-pricing",
+   "verified": false,
+   "input": {
+    "sender": "IDQ partnership manager <pm@photon-id.example>",
+    "holder": "You <me@lumen.test> team Sales",
+    "owed_to": "IDQ partnership manager <pm@photon-id.example> external",
+    "holder_profile": "(none)",
+    "subject": "OptiCat for testing",
+    "title": "Could you send partner pricing for one OptiCat for internal integration testing? We'd like to order this month.",
+    "source_text": "Could you send partner pricing for one OptiCat for internal integration testing? We'd like to order this month.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Channel and Partnerships",
+    "subtype": "Partner pricing and enablement",
+    "layer": "Execution",
+    "mode": "Decide",
+    "initiative_type": "relationship"
+   }
+  },
+  {
+   "id": "C16-leadgrid-invoice",
+   "verified": false,
+   "input": {
+    "sender": "Leadgrid AR <ar@leadgrid.example>",
+    "holder": "Colin <colin@lumen.test> team Sales Ops",
+    "owed_to": "Leadgrid AR <ar@leadgrid.example> external",
+    "holder_profile": "(none)",
+    "subject": "Invoice October",
+    "title": "Please find attached the monthly invoice for your Leadgrid subscription.",
+    "source_text": "Please find attached the monthly invoice for your Leadgrid subscription.",
+    "context": "(none)",
+    "recurring": "no"
+   },
+   "expected": {
+    "domain": "Commercial Operations",
+    "subtype": "Tools and vendors",
+    "layer": "Administration",
+    "mode": "Run",
+    "initiative_type": "relationship"
+   }
+  }
+ ]
+}

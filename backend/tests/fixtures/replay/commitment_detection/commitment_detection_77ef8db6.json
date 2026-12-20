@@ -1,0 +1,48 @@
+{
+  "scenario_id": "commitment_detection_77ef8db6",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "6a12d5acaf9cdf72",
+    "threadId": "6a12d5acaf9cdf72",
+    "subject": "Re: Recruiting workflow update",
+    "from": "Sam Okafor <sam.okafor@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Thanks all, the new workflow is live from Monday. No action needed.\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n> older reply\r\n"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": []\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 0,
+    "commitment_count": 0
+  }
+}

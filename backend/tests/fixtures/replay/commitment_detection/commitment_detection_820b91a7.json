@@ -1,0 +1,48 @@
+{
+  "scenario_id": "commitment_detection_820b91a7",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "sam.okafor@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "sam.okafor@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "c2dea93c4b54c2a1",
+    "threadId": "c2dea93c4b54c2a1",
+    "subject": "Release planning v2.23.0 - thank you & process improvements",
+    "from": "Omar Haddad <omar.haddad@lumen-instruments.example>",
+    "to": "sam.okafor@lumen-instruments.example",
+    "body": "Team, thanks for the smooth release. Notes on process improvements below for reference.\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n- improvement note\r\n"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": []\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 0,
+    "commitment_count": 0
+  }
+}

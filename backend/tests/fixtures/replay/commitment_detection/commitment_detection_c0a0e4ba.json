@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_c0a0e4ba",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "alex.rivera@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "alex.rivera@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "cdeaa624c66e1635",
+    "threadId": "cdeaa624c66e1635",
+    "subject": "Demo Day completion",
+    "from": "Leo Fischer <leo.fischer@lumen-instruments.example>",
+    "to": "alex.rivera@lumen-instruments.example",
+    "body": "Hi Alex,\r\n\r\nplease confirm you completed the product demo day modules by June 12 so I can close out the onboarding checklist.\r\n\r\nBest,\r\nLeo"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"standard\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Confirm demo day modules completed\",\n      \"description\": \"Confirm to Leo Fischer that demo day modules are done by June 12\",\n      \"estimated_minutes\": 15,\n      \"source_text\": \"please confirm you completed the product demo day modules by June 12\",\n      \"counterparty_name\": \"Leo Fischer\",\n      \"counterparty_email_or_domain\": \"leo.fischer@lumen-instruments.example\",\n      \"context_label\": \"__internal__\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": \"2026-06-12\",\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"high\",\n        \"temporal\": \"high\",\n        \"composite\": \"high\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {
+      "user_commitment": 1
+    },
+    "atomic_count_detected": 1
+  }
+}

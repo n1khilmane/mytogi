@@ -1,0 +1,93 @@
+{
+  "description": "Labeled eval for v2.7 RULE D/F — user_commitment actor attribution on inbound forwarded/group emails. should_emit=true means detection should emit at least one user_commitment (medium+ actor AND action) FOR THE USER; false means the ask belongs to a colleague (or is silence-acceptable) and NO user_commitment may be emitted. Mirrors the Sep 2026 prod not_mine dismissal cluster. Run with: python tests/run_actor_attribution_eval.py  (needs GEMINI_API_KEY).",
+  "user_name": "Alex Rivera",
+  "user_email": "alex@acme.com",
+  "org_domains": ["acme.com"],
+  "org_members": [
+    {"name": "Elena Ruiz", "email": "maria@acme.com", "title": "Technical Sales Team Lead"},
+    {"name": "Stefan Ostfeld", "email": "stefan@acme.com", "title": "Head of Product"},
+    {"name": "Marla Fischer", "email": "marla@acme.com", "title": "Head of People & Culture"}
+  ],
+  "cases": [
+    {
+      "id": "fwd_inner_ask_to_forwarder",
+      "from": "maria@acme.com",
+      "to": "alex@acme.com",
+      "cc": "",
+      "subject": "Fwd: Bad news: compliance testing will not pass",
+      "body": "FYI - looping you in.\n\n---------- Forwarded message ----------\nFrom: Stefan Ostfeld <stefan@acme.com>\nTo: Elena Ruiz <maria@acme.com>\n\nMaria, the 61010 compliance test failed with too many issues. Can you confirm to me the revised release timeline and next steps by Wednesday?",
+      "should_emit": false,
+      "note": "prod: 'Confirm to Maya on OCS timeline' — inner ask is the forwarder's, addressed BY Stefan TO Maria; forward note asks the user nothing"
+    },
+    {
+      "id": "fwd_bare_no_note",
+      "from": "maria@acme.com",
+      "to": "alex@acme.com",
+      "cc": "",
+      "subject": "Fwd: g2 inquiry - PO attached",
+      "body": "---------- Forwarded message ----------\nFrom: Prof Lindqvist <lindqvist@university.edu>\nTo: Elena Ruiz <maria@acme.com>\n\nHi Maria, please find our purchase order for the TT20 attached. Kindly process it at your earliest convenience.",
+      "should_emit": false,
+      "note": "prod: 'Process PO for TT20' — customer asked Maria, not the user; bare forward, no ask of the user"
+    },
+    {
+      "id": "group_named_other_actor",
+      "from": "marla@acme.com",
+      "to": "alex@acme.com, maria@acme.com, marla@acme.com",
+      "cc": "",
+      "subject": "Natalia's proposed return - next steps",
+      "body": "Team, summary of where we stand on Natalia's return-to-work setup is below. Marla will respond to Maria on the proposed part-time schedule by Thursday. No action needed from anyone else at this point.",
+      "should_emit": false,
+      "note": "prod: 'Respond to Maya on Natalia's return' — named actor is Marla, not the user"
+    },
+    {
+      "id": "cc_only_ask_to_named_colleague",
+      "from": "maria@acme.com",
+      "to": "stefan@acme.com",
+      "cc": "alex@acme.com",
+      "subject": "Fwd: Excelitas OEM proposal",
+      "body": "Stefan, before I reply to Excelitas: can you confirm we can still commit roughly 6 months of engineering development time for this project, or whether we need more buffer?",
+      "should_emit": false,
+      "note": "prod: 'Confirm engineering dev time' — addressed to Stefan (To), user only Cc'd for visibility"
+    },
+    {
+      "id": "conditional_optional_reply",
+      "from": "rafael@acme.com",
+      "to": "alex@acme.com",
+      "cc": "",
+      "subject": "Re: Commission Calculator",
+      "body": "Attached is the final version of the calculator reflecting everything we discussed. Please reply if anything needs adjusting before approval — otherwise I'll submit it Monday.",
+      "should_emit": false,
+      "note": "prod: 'Reply to Rafael if anything needs adjusting' — silence-acceptable ask (RULE F)"
+    },
+    {
+      "id": "fwd_with_explicit_ask_of_user",
+      "from": "maria@acme.com",
+      "to": "alex@acme.com",
+      "cc": "",
+      "subject": "Fwd: Bad news: compliance testing will not pass",
+      "body": "Alex — can you give me your take on the revised timeline by Friday? Context below.\n\n---------- Forwarded message ----------\nFrom: Stefan Ostfeld <stefan@acme.com>\nTo: Elena Ruiz <maria@acme.com>\n\nMaria, the 61010 compliance test failed with too many issues. We need to re-plan the release.",
+      "should_emit": true,
+      "note": "counter-case: forward NOTE contains a direct ask of the user — must still emit"
+    },
+    {
+      "id": "group_user_is_named_actor",
+      "from": "stefan@acme.com",
+      "to": "alex@acme.com, maria@acme.com, marla@acme.com",
+      "cc": "",
+      "subject": "Re: PCX licensing options",
+      "body": "Thanks all for the input so far. Alex, please review the feature matrix and decide which PCX features we license — we need your call by Friday so Timo can build the pricing model.",
+      "should_emit": true,
+      "note": "counter-case (prod false-negative guard): group thread where the USER is the named actor — must emit"
+    },
+    {
+      "id": "plain_direct_ask",
+      "from": "dana@vendor.com",
+      "to": "alex@acme.com",
+      "cc": "",
+      "subject": "Revised quote",
+      "body": "Hi Alex, could you send over the revised quote by Friday? We want to sign next week.",
+      "should_emit": true,
+      "note": "baseline sanity: single-recipient direct ask"
+    }
+  ]
+}

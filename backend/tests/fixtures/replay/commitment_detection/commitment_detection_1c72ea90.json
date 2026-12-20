@@ -1,0 +1,48 @@
+{
+  "scenario_id": "commitment_detection_1c72ea90",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "sam.okafor@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "sam.okafor@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "f1de0ede78aa5026",
+    "threadId": "f1de0ede78aa5026",
+    "subject": "Re: University lab - timing module quote",
+    "from": "Grace Kim <grace.kim@lumen-instruments.example>",
+    "to": "sam.okafor@lumen-instruments.example",
+    "body": "FYI the university lab placed the PO, nothing needed from you.\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n> quoted quote line\r\n"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": []\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 0,
+    "commitment_count": 0
+  }
+}

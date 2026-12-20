@@ -1,0 +1,49 @@
+{
+  "scenario_id": "commitment_detection_6ab2b737",
+  "provenance": {
+    "source": "synthetic",
+    "generator": "scripts/synthetic/gen_replay_fixtures.py",
+    "account": "sam.okafor@lumen-instruments.example",
+    "prompt_version": "detect_v2_4_orgchart"
+  },
+  "user": {
+    "email": "sam.okafor@lumen-instruments.example",
+    "org_domains": [
+      "lumen-instruments.example"
+    ]
+  },
+  "gmail_message": {
+    "id": "replay6ab2b737-1",
+    "threadId": "replay6ab2b737-1",
+    "subject": "lunch",
+    "from": "Attendees:",
+    "to": "sam.okafor@lumen-instruments.example",
+    "body": "lunch"
+  },
+  "seed": {
+    "sender_reply_history": [
+      "lumen-instruments.example"
+    ]
+  },
+  "llm_calls": [
+    {
+      "call_site": "detect_commitments",
+      "mode": "normal",
+      "prompt_version": "detect_v2_4_orgchart",
+      "response_text": "```json\n{\n  \"commitments\": [\n    {\n      \"type\": \"meeting_prep\",\n      \"output_class\": \"user_commitment\",\n      \"direction\": \"made\",\n      \"explicit_or_implicit\": \"explicit\",\n      \"title\": \"Attend lunch\",\n      \"description\": \"Attend lunch\",\n      \"estimated_minutes\": 60,\n      \"source_text\": \"lunch\",\n      \"counterparty_name\": \"__internal__\",\n      \"counterparty_email_or_domain\": \"__internal__\",\n      \"context_label\": \"lunch\",\n      \"relates_to_atomic_index\": null,\n      \"action_deadline_iso\": \"2026-07-20\",\n      \"is_vague\": false,\n      \"flags\": [],\n      \"confidence\": {\n        \"action\": \"high\",\n        \"actor\": \"high\",\n        \"temporal\": \"high\",\n        \"composite\": \"high\"\n      }\n    }\n  ]\n}\n```"
+    }
+  ],
+  "flags": {
+    "ENABLE_COMPOSITION_V22": true,
+    "ENABLE_COUNTERPARTY_EMAIL_DEDUP": true
+  },
+  "expected": {
+    "email_processed": {
+      "killFilterPassed": true
+    },
+    "min_commitments_by_class": {},
+    "atomic_count_detected": 1,
+    "commitment_count": 0
+  },
+  "description": "Meeting-attendance suppression (Aug 2026): the recorded atomic is 'Attend lunch' - a bare attendance, dropped before the Composition Layer, so the email yields no commitment."
+}

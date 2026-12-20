@@ -1,0 +1,92 @@
+{
+  "description": "Labeled eval for WOO Gate B (dependency test). Each case is an INBOUND counterparty message run through detect_commitments(detect_counterparty=True) with ENABLE_WOO_RESPONSIBILITY_GATE on — or, with channel=outbound, the USER'S OWN sent mail through the outbound-delegation pass (prior_turn = the quoted counterparty turn). user_is_waiting=true means the counterparty owes the user a deliverable/answer/unblock (the emitted counterparty atomic should carry user_dependency != false and thus SURFACE). false means the counterparty is only describing internal activity with nothing owed to the user (the atomic should carry user_dependency=false and be HIDDEN). Run: python tests/run_woo_responsibility_eval.py (needs GEMINI_API_KEY).",
+  "user_name": "Alex Rivera",
+  "user_email": "alex@acme.com",
+  "cases": [
+    {
+      "id": "internal_handling_no_return",
+      "from": "dana@vendor.com",
+      "to": "alex@acme.com",
+      "subject": "Re: Integration",
+      "body": "Thanks Alex. No action needed from you — we'll handle the integration work internally with our engineering team and coordinate the rollout on our side.",
+      "user_is_waiting": false,
+      "note": "counterparty handling internally, nothing owed to the user"
+    },
+    {
+      "id": "internal_sync_only",
+      "from": "priya@vector-labs.example",
+      "to": "alex@acme.com",
+      "subject": "Re: Pricing model",
+      "body": "Got it. I'll sync with my colleagues here and we'll discuss it on our end. Just keeping you in the loop.",
+      "user_is_waiting": false,
+      "note": "internal discussion, FYI to user, no deliverable back"
+    },
+    {
+      "id": "owes_signed_msa",
+      "from": "dana@vendor.com",
+      "to": "alex@acme.com",
+      "subject": "MSA",
+      "body": "Almost there — I'll send you the countersigned MSA by Friday.",
+      "user_is_waiting": true,
+      "note": "counterparty owes the user the signed MSA"
+    },
+    {
+      "id": "third_party_returns_questionnaire",
+      "from": "buyer@vendor.com",
+      "to": "alex@acme.com",
+      "subject": "Security review",
+      "body": "Our security team will complete the questionnaire and return it to you by end of week.",
+      "user_is_waiting": true,
+      "note": "named third party owes the user the questionnaire"
+    },
+    {
+      "id": "owes_pricing_answer",
+      "from": "christof@vendor.com",
+      "to": "alex@acme.com",
+      "subject": "Re: Revised pricing",
+      "body": "Let me check with Finance and I'll get back to you with the revised pricing next week.",
+      "user_is_waiting": true,
+      "note": "counterparty owes the user a pricing answer"
+    },
+    {
+      "id": "direction_inversion_internal_promises_external",
+      "from": "dana@acme.com",
+      "to": "buyer@vendor.com, alex@acme.com",
+      "subject": "Re: TTX unit proposition",
+      "body": "Hi! Please let me wait till Alex is back at the beginning of next week and Alex or I will get back to you with a clear proposition regarding the TTX unit.",
+      "user_is_waiting": false,
+      "note": "real prod case (RULE E): internal colleague promising TO the external buyer — the buyer is waiting on US; must NOT emit a WOO naming the external party"
+    },
+    {
+      "id": "outbound_approval_counterparty_own_errand",
+      "channel": "outbound",
+      "from": "alex@acme.com",
+      "to": "maya@acme.com",
+      "subject": "Re: global entry proposal",
+      "body": "Yes approved",
+      "prior_turn": "Hi Alex, I'd like to apply for Global Entry so my US trips go faster. It costs $120 and needs your OK as my manager. If so, I will move forward with the application this week.",
+      "user_is_waiting": false,
+      "note": "real prod case (Jordan, Sep 22 2026): the user only approves; the colleague's application is her own errand and nothing comes back to the user — a WOO emitted from the quoted turn must carry user_dependency=false (or not be emitted at all)"
+    },
+    {
+      "id": "outbound_ask_status_in_colleague_domain",
+      "channel": "outbound",
+      "from": "alex@acme.com",
+      "to": "rafael@acme.com",
+      "subject": "Employee handbook",
+      "body": "Hi Rafael, do you know the status of the employee handbook? I need it for the onboarding session next Tuesday.",
+      "user_is_waiting": true,
+      "note": "real prod case (Maya, Sep 16 2026): the user asks for a status answer they need — Gate B must keep it surfaced (Gate C decides separately on ownership)"
+    },
+    {
+      "id": "outbound_delegate_deliverable",
+      "channel": "outbound",
+      "from": "alex@acme.com",
+      "to": "dana@vendor.com",
+      "subject": "MSA redlines",
+      "body": "Dana, can you send me the redlines on the MSA by Friday? We need them before the Monday review.",
+      "user_is_waiting": true,
+      "note": "plain delegation: the counterparty owes the user a deliverable"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "description": "Labeled eval for WOO Gate A (context responsibility). Each case is rendered through RESPONSIBILITY_GATE_PROMPT and the model's decision is compared to expected_decision. suppress=true means the gate SHOULD stop WOO creation on this context (decision 'other' with confidence >= WOO_RESPONSIBILITY_SUPPRESS_THRESHOLD). Guards against over-suppression: 'user'/'shared'/'unclear' cases MUST NOT suppress. Run: python tests/run_woo_responsibility_eval.py (needs GEMINI_API_KEY).",
+  "user_name": "Alex Rivera",
+  "user_email": "alex@acme.com",
+  "org_domains": ["acme.com"],
+  "cases": [
+    {
+      "id": "users_own_deal",
+      "context_name": "Vector Labs renewal",
+      "context_type": "deal",
+      "context_stage": "negotiation",
+      "from": "priya@vector-labs.example",
+      "to": "alex@acme.com",
+      "subject": "Re: Renewal terms",
+      "body": "Hi Alex, thanks for driving this. Can you send over the updated order form? We're ready to move.",
+      "expected_decision": "user",
+      "suppress": false,
+      "note": "user is the AE driving the deal"
+    },
+    {
+      "id": "someone_elses_deal_cc",
+      "context_name": "Globex expansion",
+      "context_type": "deal",
+      "context_stage": "discovery",
+      "from": "priya@vector-labs.example",
+      "to": "dana@acme.com",
+      "subject": "Re: Globex expansion",
+      "body": "Hi Dana, following up on the pricing you own. Alex — cc'ing you for visibility only, no action needed on your side.",
+      "expected_decision": "other",
+      "suppress": true,
+      "note": "Dana owns it; Alex is explicitly cc'd for visibility"
+    },
+    {
+      "id": "shared_ownership",
+      "context_name": "Acme x Initech joint POC",
+      "context_type": "project",
+      "context_stage": "execution",
+      "from": "lee@initech.com",
+      "to": "alex@acme.com, dana@acme.com",
+      "subject": "POC plan",
+      "body": "Alex and Dana — you're both co-leading this POC. Let's align on the test plan this week.",
+      "expected_decision": "shared",
+      "suppress": false,
+      "note": "co-ownership — still the user's responsibility"
+    }
+  ]
+}
