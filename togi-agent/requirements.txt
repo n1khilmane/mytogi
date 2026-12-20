@@ -9,7 +9,7 @@ sqlalchemy==2.0.23
 alembic==1.12.1
 psycopg2-binary==2.9.9
 pydantic==2.13.4
-pydantic-settings==2.5.2
+pydantic-settings==2.16.4
 
 # Authentication
 PyJWT==2.15.1
