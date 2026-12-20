@@ -23,7 +23,7 @@ langgraph-checkpoint-postgres==3.2.0
 
 # Google APIs
 google-api-python-client==2.108.0
-google-auth==2.62.0
+google-auth==2.63.7
 
 # HTTP Client
 httpx==0.28.1
